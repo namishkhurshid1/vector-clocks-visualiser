@@ -1,0 +1,174 @@
+{
+ "n": 3,
+ "events": [
+  {
+   "pid": 0,
+   "seq": 1,
+   "kind": "local",
+   "clock": [
+    1,
+    0,
+    0
+   ],
+   "label": "read x",
+   "msg": "",
+   "peer": -1
+  },
+  {
+   "pid": 0,
+   "seq": 2,
+   "kind": "local",
+   "clock": [
+    2,
+    0,
+    0
+   ],
+   "label": "write x=1",
+   "msg": "",
+   "peer": -1
+  },
+  {
+   "pid": 0,
+   "seq": 3,
+   "kind": "send",
+   "clock": [
+    3,
+    0,
+    0
+   ],
+   "label": "put x=1",
+   "msg": "P0#1",
+   "peer": 2
+  },
+  {
+   "pid": 0,
+   "seq": 4,
+   "kind": "recv",
+   "clock": [
+    4,
+    3,
+    4
+   ],
+   "label": "told of conflict",
+   "msg": "P2#1",
+   "peer": 2
+  },
+  {
+   "pid": 1,
+   "seq": 1,
+   "kind": "local",
+   "clock": [
+    0,
+    1,
+    0
+   ],
+   "label": "read x",
+   "msg": "",
+   "peer": -1
+  },
+  {
+   "pid": 1,
+   "seq": 2,
+   "kind": "local",
+   "clock": [
+    0,
+    2,
+    0
+   ],
+   "label": "write x=2",
+   "msg": "",
+   "peer": -1
+  },
+  {
+   "pid": 1,
+   "seq": 3,
+   "kind": "send",
+   "clock": [
+    0,
+    3,
+    0
+   ],
+   "label": "put x=2",
+   "msg": "P1#1",
+   "peer": 2
+  },
+  {
+   "pid": 1,
+   "seq": 4,
+   "kind": "recv",
+   "clock": [
+    3,
+    4,
+    5
+   ],
+   "label": "told of conflict",
+   "msg": "P2#2",
+   "peer": 2
+  },
+  {
+   "pid": 2,
+   "seq": 1,
+   "kind": "recv",
+   "clock": [
+    3,
+    0,
+    1
+   ],
+   "label": "store x=1",
+   "msg": "P0#1",
+   "peer": 0
+  },
+  {
+   "pid": 2,
+   "seq": 2,
+   "kind": "recv",
+   "clock": [
+    3,
+    3,
+    2
+   ],
+   "label": "store x=2",
+   "msg": "P1#1",
+   "peer": 1
+  },
+  {
+   "pid": 2,
+   "seq": 3,
+   "kind": "local",
+   "clock": [
+    3,
+    3,
+    3
+   ],
+   "label": "detect conflict",
+   "msg": "",
+   "peer": -1
+  },
+  {
+   "pid": 2,
+   "seq": 4,
+   "kind": "send",
+   "clock": [
+    3,
+    3,
+    4
+   ],
+   "label": "notify",
+   "msg": "P2#1",
+   "peer": 0
+  },
+  {
+   "pid": 2,
+   "seq": 5,
+   "kind": "send",
+   "clock": [
+    3,
+    3,
+    5
+   ],
+   "label": "notify",
+   "msg": "P2#2",
+   "peer": 1
+  }
+ ]
+}

@@ -1,0 +1,10 @@
+schedule,p,T_p,imbalance
+block,2,1.6076,1.5
+cyclic,2,1.4997,1.0
+dynamic,2,1.3323,1.054
+block,4,1.3554,1.75
+cyclic,4,1.2527,1.0
+dynamic,4,1.267,1.036
+block,8,1.2496,1.875
+cyclic,8,1.2519,1.0
+dynamic,8,1.2636,1.063

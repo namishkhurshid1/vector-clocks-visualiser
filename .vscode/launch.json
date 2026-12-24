@@ -1,0 +1,89 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "1. Textbook example",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "vclock",
+      "args": [
+        "run",
+        "--scenario",
+        "textbook",
+        "--dashed"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "2. Conflicting writes",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "vclock",
+      "args": [
+        "run",
+        "--scenario",
+        "conflict"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "3. Random run (4 processes)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "vclock",
+      "args": [
+        "run",
+        "--processes",
+        "4",
+        "--steps",
+        "6"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "4. Correctness tests",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pytest",
+      "args": [
+        "-v"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "5. Scalability study, quick check",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "benchmarks.run_study",
+      "args": [
+        "--quick",
+        "--out",
+        "output/quick"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "6. Scalability study, full",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "benchmarks.run_study",
+      "args": [],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "7. Rebuild report",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "report.build_report",
+      "args": [],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    }
+  ]
+}

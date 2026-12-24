@@ -1,0 +1,226 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Happens-before graph</title><style>
+body{font:15px/1.5 system-ui,sans-serif;margin:24px;color:#1d2733;background:#fff}
+h1{font-size:20px;margin:0 0 4px}#info{min-height:48px;margin:8px 0}
+#wrap{overflow-x:auto;border:1px solid #d5dbe1;border-radius:6px}
+.node{cursor:pointer}.node:focus{outline:2px solid #1d2733}
+.key span{display:inline-block;margin-right:16px}.key i{display:inline-block;width:14px;height:14px;
+border:1px solid #33475b;border-radius:3px;vertical-align:-2px;margin-right:5px}
+</style></head><body><h1>Happens-before graph</h1>
+<div>Click an event to see what it could have been influenced by. Click it again to clear.</div>
+<div class="key"><span><i style="background:#ffd966"></i>selected</span>
+<span><i style="background:#a9c8ee"></i>past (happened before)</span>
+<span><i style="background:#a8dcae"></i>future (happens after)</span>
+<span><i style="background:#f4a9a4"></i>concurrent</span></div>
+<div id="info" aria-live="polite">3 processes, 13 events, 14 concurrent pairs.</div><div id="wrap"><svg width="1241pt" height="319pt"
+ viewBox="0.00 0.00 1240.70 319.20" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(21.6 297.6)">
+<title>happens_before</title>
+<polygon fill="white" stroke="transparent" points="-21.6,21.6 -21.6,-297.6 1219.1,-297.6 1219.1,21.6 -21.6,21.6"/>
+<!-- P0.1&#45;&gt;P0.2 -->
+<g id="edge1" class="edge">
+<title>P0.1&#45;&gt;P0.2</title>
+<path fill="none" stroke="#8795a5" d="M179.12,-258C195.73,-258 217.31,-258 235.98,-258"/>
+<polygon fill="#8795a5" stroke="#8795a5" points="236.24,-260.45 243.24,-258 236.24,-255.55 236.24,-260.45"/>
+</g>
+<!-- P0.2&#45;&gt;P0.3 -->
+<g id="edge2" class="edge">
+<title>P0.2&#45;&gt;P0.3</title>
+<path fill="none" stroke="#8795a5" d="M310.83,-258C327.91,-258 348.64,-258 366.01,-258"/>
+<polygon fill="#8795a5" stroke="#8795a5" points="366.23,-260.45 373.23,-258 366.23,-255.55 366.23,-260.45"/>
+</g>
+<!-- P0.3&#45;&gt;P0.4 -->
+<g id="edge3" class="edge">
+<title>P0.3&#45;&gt;P0.4</title>
+<path fill="none" stroke="#8795a5" d="M430.89,-258C528.46,-258 846.72,-258 973.84,-258"/>
+<polygon fill="#8795a5" stroke="#8795a5" points="974.21,-260.45 981.21,-258 974.21,-255.55 974.21,-260.45"/>
+</g>
+<!-- P0.3&#45;&gt;P2.1 -->
+<g id="edge9" class="edge">
+<title>P0.3&#45;&gt;P2.1</title>
+<path fill="none" stroke="#1f5fae" stroke-width="1.6" d="M411.4,-239.96C433.52,-197.48 488.93,-91.09 514.14,-42.68"/>
+<polygon fill="#1f5fae" stroke="#1f5fae" stroke-width="1.6" points="516.44,-43.59 517.5,-36.25 512.09,-41.32 516.44,-43.59"/>
+</g>
+<!-- P1.1&#45;&gt;P1.2 -->
+<g id="edge5" class="edge">
+<title>P1.1&#45;&gt;P1.2</title>
+<path fill="none" stroke="#8795a5" d="M179.12,-138C195.73,-138 217.31,-138 235.98,-138"/>
+<polygon fill="#8795a5" stroke="#8795a5" points="236.24,-140.45 243.24,-138 236.24,-135.55 236.24,-140.45"/>
+</g>
+<!-- P1.2&#45;&gt;P1.3 -->
+<g id="edge6" class="edge">
+<title>P1.2&#45;&gt;P1.3</title>
+<path fill="none" stroke="#8795a5" d="M310.83,-138C327.91,-138 348.64,-138 366.01,-138"/>
+<polygon fill="#8795a5" stroke="#8795a5" points="366.23,-140.45 373.23,-138 366.23,-135.55 366.23,-140.45"/>
+</g>
+<!-- P1.3&#45;&gt;P1.4 -->
+<g id="edge7" class="edge">
+<title>P1.3&#45;&gt;P1.4</title>
+<path fill="none" stroke="#8795a5" d="M430.94,-138C543.32,-138 951.79,-138 1098.81,-138"/>
+<polygon fill="#8795a5" stroke="#8795a5" points="1099.03,-140.45 1106.03,-138 1099.03,-135.55 1099.03,-140.45"/>
+</g>
+<!-- P1.3&#45;&gt;P2.2 -->
+<g id="edge11" class="edge">
+<title>P1.3&#45;&gt;P2.2</title>
+<path fill="none" stroke="#1f5fae" stroke-width="1.6" d="M430.68,-124.23C475.11,-102.91 560.75,-61.8 611.48,-37.45"/>
+<polygon fill="#1f5fae" stroke="#1f5fae" stroke-width="1.6" points="612.85,-39.51 618.1,-34.27 610.73,-35.09 612.85,-39.51"/>
+</g>
+<!-- P2.1&#45;&gt;P2.2 -->
+<g id="edge10" class="edge">
+<title>P2.1&#45;&gt;P2.2</title>
+<path fill="none" stroke="#8795a5" d="M560.83,-18C576.25,-18 594.65,-18 610.87,-18"/>
+<polygon fill="#8795a5" stroke="#8795a5" points="611.15,-20.45 618.15,-18 611.15,-15.55 611.15,-20.45"/>
+</g>
+<!-- P2.2&#45;&gt;P2.3 -->
+<g id="edge12" class="edge">
+<title>P2.2&#45;&gt;P2.3</title>
+<path fill="none" stroke="#8795a5" d="M685.83,-18C697.66,-18 711.25,-18 724.26,-18"/>
+<polygon fill="#8795a5" stroke="#8795a5" points="724.41,-20.45 731.41,-18 724.41,-15.55 724.41,-20.45"/>
+</g>
+<!-- P2.3&#45;&gt;P2.4 -->
+<g id="edge13" class="edge">
+<title>P2.3&#45;&gt;P2.4</title>
+<path fill="none" stroke="#8795a5" d="M822.84,-18C837.67,-18 853.85,-18 867.7,-18"/>
+<polygon fill="#8795a5" stroke="#8795a5" points="867.71,-20.45 874.71,-18 867.71,-15.55 867.71,-20.45"/>
+</g>
+<!-- P2.4&#45;&gt;P0.4 -->
+<g id="edge4" class="edge">
+<title>P2.4&#45;&gt;P0.4</title>
+<path fill="none" stroke="#1f5fae" stroke-width="1.6" d="M911.4,-36.04C933.52,-78.52 988.93,-184.91 1014.14,-233.32"/>
+<polygon fill="#1f5fae" stroke="#1f5fae" stroke-width="1.6" points="1012.09,-234.68 1017.5,-239.75 1016.44,-232.41 1012.09,-234.68"/>
+</g>
+<!-- P2.4&#45;&gt;P2.5 -->
+<g id="edge14" class="edge">
+<title>P2.4&#45;&gt;P2.5</title>
+<path fill="none" stroke="#8795a5" d="M929.12,-18C947.8,-18 972.75,-18 992.79,-18"/>
+<polygon fill="#8795a5" stroke="#8795a5" points="992.93,-20.45 999.93,-18 992.93,-15.55 992.93,-20.45"/>
+</g>
+<!-- P2.5&#45;&gt;P1.4 -->
+<g id="edge8" class="edge">
+<title>P2.5&#45;&gt;P1.4</title>
+<path fill="none" stroke="#1f5fae" stroke-width="1.6" d="M1045.98,-36.23C1067.95,-57.32 1104.16,-92.08 1128.05,-115.01"/>
+<polygon fill="#1f5fae" stroke="#1f5fae" stroke-width="1.6" points="1126.5,-116.92 1133.25,-120 1129.89,-113.38 1126.5,-116.92"/>
+</g>
+<!-- proc0 -->
+<g id="node1" class="node">
+<title>proc0</title>
+<text text-anchor="middle" x="27" y="-254.2" font-family="Helvetica,sans-Serif" font-size="16.00">P0</text>
+</g>
+<!-- proc1 -->
+<g id="node2" class="node">
+<title>proc1</title>
+<text text-anchor="middle" x="27" y="-134.2" font-family="Helvetica,sans-Serif" font-size="16.00">P1</text>
+</g>
+<!-- proc2 -->
+<g id="node3" class="node">
+<title>proc2</title>
+<text text-anchor="middle" x="27" y="-14.2" font-family="Helvetica,sans-Serif" font-size="16.00">P2</text>
+</g>
+<!-- P0.1 -->
+<g id="e0" class="node">
+<title>P0.1</title>
+<path fill="#ffffff" stroke="#33475b" d="M167,-276C167,-276 137,-276 137,-276 131,-276 125,-270 125,-264 125,-264 125,-252 125,-252 125,-246 131,-240 137,-240 137,-240 167,-240 167,-240 173,-240 179,-246 179,-252 179,-252 179,-264 179,-264 179,-270 173,-276 167,-276"/>
+<text text-anchor="middle" x="152" y="-261.2" font-family="Helvetica,sans-Serif" font-size="11.00">read x</text>
+<text text-anchor="middle" x="152" y="-249.2" font-family="Helvetica,sans-Serif" font-size="11.00">(1,0,0)</text>
+</g>
+<!-- P0.2 -->
+<g id="e1" class="node">
+<title>P0.2</title>
+<path fill="#ffffff" stroke="#33475b" d="M298.5,-276C298.5,-276 255.5,-276 255.5,-276 249.5,-276 243.5,-270 243.5,-264 243.5,-264 243.5,-252 243.5,-252 243.5,-246 249.5,-240 255.5,-240 255.5,-240 298.5,-240 298.5,-240 304.5,-240 310.5,-246 310.5,-252 310.5,-252 310.5,-264 310.5,-264 310.5,-270 304.5,-276 298.5,-276"/>
+<text text-anchor="middle" x="277" y="-261.2" font-family="Helvetica,sans-Serif" font-size="11.00">write x=1</text>
+<text text-anchor="middle" x="277" y="-249.2" font-family="Helvetica,sans-Serif" font-size="11.00">(2,0,0)</text>
+</g>
+<!-- P0.3 -->
+<g id="e2" class="node">
+<title>P0.3</title>
+<path fill="#dbe9f9" stroke="#33475b" d="M418.5,-276C418.5,-276 385.5,-276 385.5,-276 379.5,-276 373.5,-270 373.5,-264 373.5,-264 373.5,-252 373.5,-252 373.5,-246 379.5,-240 385.5,-240 385.5,-240 418.5,-240 418.5,-240 424.5,-240 430.5,-246 430.5,-252 430.5,-252 430.5,-264 430.5,-264 430.5,-270 424.5,-276 418.5,-276"/>
+<text text-anchor="middle" x="402" y="-261.2" font-family="Helvetica,sans-Serif" font-size="11.00">put x=1</text>
+<text text-anchor="middle" x="402" y="-249.2" font-family="Helvetica,sans-Serif" font-size="11.00">(3,0,0)</text>
+</g>
+<!-- P0.4 -->
+<g id="e3" class="node">
+<title>P0.4</title>
+<path fill="#dff2e1" stroke="#33475b" d="M1060.5,-276C1060.5,-276 993.5,-276 993.5,-276 987.5,-276 981.5,-270 981.5,-264 981.5,-264 981.5,-252 981.5,-252 981.5,-246 987.5,-240 993.5,-240 993.5,-240 1060.5,-240 1060.5,-240 1066.5,-240 1072.5,-246 1072.5,-252 1072.5,-252 1072.5,-264 1072.5,-264 1072.5,-270 1066.5,-276 1060.5,-276"/>
+<text text-anchor="middle" x="1027" y="-261.2" font-family="Helvetica,sans-Serif" font-size="11.00">told of conflict</text>
+<text text-anchor="middle" x="1027" y="-249.2" font-family="Helvetica,sans-Serif" font-size="11.00">(4,3,4)</text>
+</g>
+<!-- P1.1 -->
+<g id="e4" class="node">
+<title>P1.1</title>
+<path fill="#ffffff" stroke="#33475b" d="M167,-156C167,-156 137,-156 137,-156 131,-156 125,-150 125,-144 125,-144 125,-132 125,-132 125,-126 131,-120 137,-120 137,-120 167,-120 167,-120 173,-120 179,-126 179,-132 179,-132 179,-144 179,-144 179,-150 173,-156 167,-156"/>
+<text text-anchor="middle" x="152" y="-141.2" font-family="Helvetica,sans-Serif" font-size="11.00">read x</text>
+<text text-anchor="middle" x="152" y="-129.2" font-family="Helvetica,sans-Serif" font-size="11.00">(0,1,0)</text>
+</g>
+<!-- P1.2 -->
+<g id="e5" class="node">
+<title>P1.2</title>
+<path fill="#ffffff" stroke="#33475b" d="M298.5,-156C298.5,-156 255.5,-156 255.5,-156 249.5,-156 243.5,-150 243.5,-144 243.5,-144 243.5,-132 243.5,-132 243.5,-126 249.5,-120 255.5,-120 255.5,-120 298.5,-120 298.5,-120 304.5,-120 310.5,-126 310.5,-132 310.5,-132 310.5,-144 310.5,-144 310.5,-150 304.5,-156 298.5,-156"/>
+<text text-anchor="middle" x="277" y="-141.2" font-family="Helvetica,sans-Serif" font-size="11.00">write x=2</text>
+<text text-anchor="middle" x="277" y="-129.2" font-family="Helvetica,sans-Serif" font-size="11.00">(0,2,0)</text>
+</g>
+<!-- P1.3 -->
+<g id="e6" class="node">
+<title>P1.3</title>
+<path fill="#dbe9f9" stroke="#33475b" d="M418.5,-156C418.5,-156 385.5,-156 385.5,-156 379.5,-156 373.5,-150 373.5,-144 373.5,-144 373.5,-132 373.5,-132 373.5,-126 379.5,-120 385.5,-120 385.5,-120 418.5,-120 418.5,-120 424.5,-120 430.5,-126 430.5,-132 430.5,-132 430.5,-144 430.5,-144 430.5,-150 424.5,-156 418.5,-156"/>
+<text text-anchor="middle" x="402" y="-141.2" font-family="Helvetica,sans-Serif" font-size="11.00">put x=2</text>
+<text text-anchor="middle" x="402" y="-129.2" font-family="Helvetica,sans-Serif" font-size="11.00">(0,3,0)</text>
+</g>
+<!-- P1.4 -->
+<g id="e7" class="node">
+<title>P1.4</title>
+<path fill="#dff2e1" stroke="#33475b" d="M1185.5,-156C1185.5,-156 1118.5,-156 1118.5,-156 1112.5,-156 1106.5,-150 1106.5,-144 1106.5,-144 1106.5,-132 1106.5,-132 1106.5,-126 1112.5,-120 1118.5,-120 1118.5,-120 1185.5,-120 1185.5,-120 1191.5,-120 1197.5,-126 1197.5,-132 1197.5,-132 1197.5,-144 1197.5,-144 1197.5,-150 1191.5,-156 1185.5,-156"/>
+<text text-anchor="middle" x="1152" y="-141.2" font-family="Helvetica,sans-Serif" font-size="11.00">told of conflict</text>
+<text text-anchor="middle" x="1152" y="-129.2" font-family="Helvetica,sans-Serif" font-size="11.00">(3,4,5)</text>
+</g>
+<!-- P2.1 -->
+<g id="e8" class="node">
+<title>P2.1</title>
+<path fill="#dff2e1" stroke="#33475b" d="M548.5,-36C548.5,-36 505.5,-36 505.5,-36 499.5,-36 493.5,-30 493.5,-24 493.5,-24 493.5,-12 493.5,-12 493.5,-6 499.5,0 505.5,0 505.5,0 548.5,0 548.5,0 554.5,0 560.5,-6 560.5,-12 560.5,-12 560.5,-24 560.5,-24 560.5,-30 554.5,-36 548.5,-36"/>
+<text text-anchor="middle" x="527" y="-21.2" font-family="Helvetica,sans-Serif" font-size="11.00">store x=1</text>
+<text text-anchor="middle" x="527" y="-9.2" font-family="Helvetica,sans-Serif" font-size="11.00">(3,0,1)</text>
+</g>
+<!-- P2.2 -->
+<g id="e9" class="node">
+<title>P2.2</title>
+<path fill="#dff2e1" stroke="#33475b" d="M673.5,-36C673.5,-36 630.5,-36 630.5,-36 624.5,-36 618.5,-30 618.5,-24 618.5,-24 618.5,-12 618.5,-12 618.5,-6 624.5,0 630.5,0 630.5,0 673.5,0 673.5,0 679.5,0 685.5,-6 685.5,-12 685.5,-12 685.5,-24 685.5,-24 685.5,-30 679.5,-36 673.5,-36"/>
+<text text-anchor="middle" x="652" y="-21.2" font-family="Helvetica,sans-Serif" font-size="11.00">store x=2</text>
+<text text-anchor="middle" x="652" y="-9.2" font-family="Helvetica,sans-Serif" font-size="11.00">(3,3,2)</text>
+</g>
+<!-- P2.3 -->
+<g id="e10" class="node">
+<title>P2.3</title>
+<path fill="#ffffff" stroke="#33475b" d="M810.5,-36C810.5,-36 743.5,-36 743.5,-36 737.5,-36 731.5,-30 731.5,-24 731.5,-24 731.5,-12 731.5,-12 731.5,-6 737.5,0 743.5,0 743.5,0 810.5,0 810.5,0 816.5,0 822.5,-6 822.5,-12 822.5,-12 822.5,-24 822.5,-24 822.5,-30 816.5,-36 810.5,-36"/>
+<text text-anchor="middle" x="777" y="-21.2" font-family="Helvetica,sans-Serif" font-size="11.00">detect conflict</text>
+<text text-anchor="middle" x="777" y="-9.2" font-family="Helvetica,sans-Serif" font-size="11.00">(3,3,3)</text>
+</g>
+<!-- P2.4 -->
+<g id="e11" class="node">
+<title>P2.4</title>
+<path fill="#dbe9f9" stroke="#33475b" d="M917,-36C917,-36 887,-36 887,-36 881,-36 875,-30 875,-24 875,-24 875,-12 875,-12 875,-6 881,0 887,0 887,0 917,0 917,0 923,0 929,-6 929,-12 929,-12 929,-24 929,-24 929,-30 923,-36 917,-36"/>
+<text text-anchor="middle" x="902" y="-21.2" font-family="Helvetica,sans-Serif" font-size="11.00">notify</text>
+<text text-anchor="middle" x="902" y="-9.2" font-family="Helvetica,sans-Serif" font-size="11.00">(3,3,4)</text>
+</g>
+<!-- P2.5 -->
+<g id="e12" class="node">
+<title>P2.5</title>
+<path fill="#dbe9f9" stroke="#33475b" d="M1042,-36C1042,-36 1012,-36 1012,-36 1006,-36 1000,-30 1000,-24 1000,-24 1000,-12 1000,-12 1000,-6 1006,0 1012,0 1012,0 1042,0 1042,0 1048,0 1054,-6 1054,-12 1054,-12 1054,-24 1054,-24 1054,-30 1048,-36 1042,-36"/>
+<text text-anchor="middle" x="1027" y="-21.2" font-family="Helvetica,sans-Serif" font-size="11.00">notify</text>
+<text text-anchor="middle" x="1027" y="-9.2" font-family="Helvetica,sans-Serif" font-size="11.00">(3,3,5)</text>
+</g>
+</g>
+</svg>
+</div><script>
+const E=[{"name": "P0.1 read x", "clock": [1, 0, 0]}, {"name": "P0.2 write x=1", "clock": [2, 0, 0]}, {"name": "P0.3 put x=1", "clock": [3, 0, 0]}, {"name": "P0.4 told of conflict", "clock": [4, 3, 4]}, {"name": "P1.1 read x", "clock": [0, 1, 0]}, {"name": "P1.2 write x=2", "clock": [0, 2, 0]}, {"name": "P1.3 put x=2", "clock": [0, 3, 0]}, {"name": "P1.4 told of conflict", "clock": [3, 4, 5]}, {"name": "P2.1 store x=1", "clock": [3, 0, 1]}, {"name": "P2.2 store x=2", "clock": [3, 3, 2]}, {"name": "P2.3 detect conflict", "clock": [3, 3, 3]}, {"name": "P2.4 notify", "clock": [3, 3, 4]}, {"name": "P2.5 notify", "clock": [3, 3, 5]}], home=document.getElementById("info").textContent; let picked=-1;
+const shape=i=>document.querySelector("#e"+i+" path, #e"+i+" polygon");
+const le=(a,b)=>a.every((x,k)=>x<=b[k]);
+E.forEach((e,i)=>{const g=document.getElementById("e"+i), s=shape(i); e.fill=s.getAttribute("fill");
+ g.setAttribute("tabindex","0"); g.setAttribute("role","button");
+ g.onclick=()=>pick(i); g.onkeydown=v=>{if(v.key==="Enter"||v.key===" "){v.preventDefault();pick(i)}}});
+function pick(i){picked=picked===i?-1:i; const out={past:[],future:[],conc:[]};
+ E.forEach((e,j)=>{let c=e.fill; if(picked>=0){ if(j===picked)c="#ffd966";
+  else if(le(e.clock,E[picked].clock)){c="#a9c8ee";out.past.push(e.name)}
+  else if(le(E[picked].clock,e.clock)){c="#a8dcae";out.future.push(e.name)}
+  else{c="#f4a9a4";out.conc.push(e.name)}} shape(j).setAttribute("fill",c)});
+ document.getElementById("info").textContent=picked<0?home:
+  `${E[picked].name} (${E[picked].clock}): ${out.past.length} before, ${out.future.length} after, `+
+  `${out.conc.length} concurrent`+(out.conc.length?": "+out.conc.slice(0,30).join(", ")+(out.conc.length>30?", ...":""):"");}
+</script></body></html>
