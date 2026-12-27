@@ -117,6 +117,7 @@ class Writer:
 def build(members):
     env = json.load(open(os.path.join(RESULTS, "environment.json")))
     scaling, sched, grain = read("scaling.csv"), read("schedules.csv"), read("granularity.csv")
+    weak, kern = read("weak.csv"), {x["kernel"]: x for x in read("kernels.csv")}
     cores = int(env["logical_cpus"])
     sizes = sorted({int(r["events"]) for r in scaling})
     big = [r for r in scaling if r["events"] == sizes[-1]]
@@ -144,9 +145,9 @@ def build(members):
         "to its own counter before every event, attaches a copy of the list to every message, and on receipt "
         "takes the larger value in each position. Then a → b exactly when every counter of a is less than or "
         "equal to the matching counter of b and the two lists differ.")
-    w.p("This project does three things: it runs real processes that exchange messages and keep vector clocks, "
-        "it finds all concurrent pairs of events, and it draws the happens-before graph. The second step is the "
-        "expensive one. For E events there are E(E−1)/2 pairs and each comparison reads N counters, so the "
+    w.p("The program runs real processes that exchange messages and keep vector clocks, finds all concurrent pairs of "
+        "events, draws the happens-before graph, and uses the clocks to find races and messages that arrive out of "
+        "causal order. Finding the concurrent pairs is the expensive step. For E events there are E(E−1)/2 pairs and each comparison reads N counters, so the "
         "work is O(E²N). That step is parallelised and measured here.")
 
     w.h("2. The system")
@@ -156,16 +157,32 @@ def build(members):
         "message id and the sender's clock. In a random run a process does not know how many messages to expect, "
         "so each process sends DONE to all others after its last step. A queue keeps one sender's messages in "
         "order, so when a process has received DONE from everyone, nothing addressed to it is still in transit.")
+    w.p("The nodes can also run on different laptops. The same code then sends its messages over TCP, each as a 4-byte "
+        "length followed by JSON. Node 0 collects all event logs at the end. No node starts "
+        "before every other node has connected to it. No clock synchronisation between the laptops is needed, because the order comes from the vector clocks alone.")
     w.h("2.2 Drawing the graph", 2)
     w.p("Each process is a horizontal line. An event is placed in the column given by the longest chain of events "
         "before it, so every arrow points to the right. Grey arrows are the order inside a process and blue "
-        "arrows are messages. A web page version colours the past, the future and the concurrent events of "
-        "whichever event is clicked.")
+        "arrows are messages. A dashboard in the browser shows a run live, replays it step by step, and colours the "
+        "past, the future and the concurrent events of whichever event is clicked (Figure 2).")
     w.figure(os.path.join(ROOT, "examples", "textbook.png"),
              "Textbook scenario: 9 events and 11 concurrent pairs (red dashed lines).", 16,
              "Space-time diagram of three processes with vector timestamps")
     w.p("Event c with clock (3,0,0) and event d with clock (2,1,0) are concurrent: c is larger in the first "
         "position and d in the second. Event b with (2,0,0) happens before d because b sent the message that d received.")
+
+    w.figure(os.path.join(ROOT, "examples", "dashboard.png"),
+             "Live dashboard. The selected event is yellow, its past blue, its future green, and concurrent events red.",
+             13.5, "Screenshot of the dashboard with one event selected")
+    w.h("2.3 Finding bugs with vector clocks", 2)
+    w.p("Race: two accesses to the same variable, at least one of them a write, that are concurrent. Nothing fixes their "
+        "order, so the result depends on timing. In the “conflict” scenario two clients write x without seeing each other, "
+        "and the program reports the two writes and both read–write pairs.")
+    w.p("Overtaking: message m1 was sent causally before m2 to the same process but was delivered after it. In the "
+        "“overtake” scenario P0 asks a question and P1 answers it, but P2 receives the answer first because the network "
+        "delayed the question. Causal delivery prevents this (Raynal, Schiper and Toueg, 1991). Every message carries an N × N table "
+        "of how many messages each process is known to have sent to each other process. The receiver holds a "
+        "message back until it has delivered all earlier messages that the table lists for it. The price is N² numbers per message and some waiting.")
 
     w.h("3. Decomposition with PCAM")
     w.p("The pairs form the upper triangle of an E × E table. Row i compares event i with every later event j > i.")
@@ -200,10 +217,12 @@ def build(members):
 
     w.h("5. Correctness")
     w.bullets([
-        "Parallel against serial: for p = 1, 2, 4, 8, all three schedules and five inputs up to 2,000 events, the count, the "
+        "Parallel against serial: for p = 1, 2, 4, 8, all three schedules and both comparison methods (Section 7.3), the count, the "
         "totals per event and the full sorted list of pairs are identical.",
         "Serial against an independent method: the concurrent pairs are also found by following graph edges, without "
         "looking at any clock. Both methods agree on generated traces and on runs of real processes.",
+        "Causal delivery: with random network delays, no message is overtaken and none is lost. Without it, overtaking occurs.",
+        "TCP: three nodes in separate processes produce exactly the trace of the local version.",
         "Hand calculation: the clocks of the textbook scenario match values worked out on paper.",
         "During the study itself, every timed parallel run is compared with the serial result."])
 
@@ -234,6 +253,21 @@ def build(members):
         f"The highest speedup measured was {best['speedup']:.2f} at p = {int(best['p'])}, and at p = {int(last['p'])} "
         f"efficiency has fallen to {last['efficiency']:.2f}.")
 
+    w.h("6.4 Weak scaling", 2)
+    w.p("Here the number of pairs per worker stays fixed, so the number of events grows with the square root of p. The scaled "
+        "speedup is T_s / T_p with T_s measured on the same, larger input.")
+    w.table("Weak scaling.", ["p", "Events", "T_s (s)", "T_p (s)", "Scaled speedup", "Efficiency"],
+            [[int(r["p"]), f"{int(r['events']):,}", f"{r['T_s']:.3f}", f"{r['T_p']:.3f}", f"{r['scaled_speedup']:.2f}",
+              f"{r['weak_efficiency']:.2f}"] for r in weak])
+    w.figure(os.path.join(RESULTS, "weak.png"), "Efficiency with a fixed problem and with fixed work per worker.", 12,
+             "Line chart of strong and weak scaling efficiency")
+    small = {int(r["p"]): r for r in scaling if r["events"] == sizes[0]}
+    wk = {int(r["p"]): r for r in weak}
+    w.p(f"At p = {k}, weak efficiency is {wk[k]['weak_efficiency']:.2f} and strong efficiency on {sizes[0]:,} events is "
+        f"{small[k]['efficiency']:.2f}. Gustafson's law predicts that growing the problem hides fixed overhead. "
+        + (f"Beyond {cores} workers both curves fall together: no problem size can make up for CPUs that are not there."
+           if last["p"] > cores else "It cannot hide limits of the hardware."))
+
     w.h("7. Bottleneck analysis")
     lost = knee["busy_total"] / knee["T_s"] - 1
     w.p(f"Where does the lost speedup go at the knee (p = {k}, {sizes[-1]:,} events)? Three causes were measured.")
@@ -248,12 +282,12 @@ def build(members):
         f"Waiting. A worker computes for {knee['busy_total'] / k:.3f} s on average, so it spends about "
         f"{(knee['T_p'] - knee['outside_kernel'] - knee['busy_total'] / k) * 1e3:.0f} ms waiting for the slowest one. "
         f"The dynamic schedule limits this to about one chunk, here {knee['busy_total'] / (16 * k) * 1e3:.0f} ms of work."])
-    kf = [r["karp_flatt"] for r in first]
-    trend = ("It falls as the input grows. A truly serial fraction would stay the same, so the loss is mostly "
-             "overhead that matters less for larger inputs." if kf[-1] < kf[0] * 0.8 else
-             "It does not fall clearly as the input grows, so the loss is roughly proportional to the work, as "
-             "expected when busy CPUs slow each other down.")
     if k > 1:
+        kf = [r["karp_flatt"] for r in first]
+        trend = ("It falls as the input grows. A truly serial fraction would stay the same, so the loss is mostly "
+                 "overhead that matters less for larger inputs." if kf[-1] < kf[0] * 0.8 else
+                 "It does not fall clearly as the input grows, so the loss is roughly proportional to the work, as "
+                 "expected when busy CPUs slow each other down.")
         w.p(f"The Karp–Flatt metric at p = {k} is {', '.join(f'{x:.3f}' for x in kf)} for "
             f"{', '.join(f'{s:,}' for s in sizes)} events. {trend}")
     if last["p"] > cores:
@@ -279,6 +313,19 @@ def build(members):
         "each needs only one short lock. Here λ counts pairs, so a value above 1 means that a faster worker took more chunks, "
         "which is what the dynamic schedule is meant to do.")
 
+    w.h("7.3 A better algorithm", 2)
+    f, g = kern["fast"], kern["full"]
+    w.p("The full comparison reads all N counters of both events. One counter per direction is enough. A process's own counter numbers its "
+        "events, so a → b holds exactly when b's counter for a's process has reached a's own counter: b has “heard of” a. "
+        "This lowers the work from O(E²N) to O(E²).")
+    w.table(f"Full and single-counter comparison, {int(f['events']):,} events, N = {n}.",
+            ["Comparison", "T_s (s)", f"T_p (s), p = {int(f['p'])}", "Speedup"],
+            [[x["kernel"], f"{x['T_s']:.3f}", f"{x['T_p']:.3f}", f"{x['speedup']:.2f}"] for x in (g, f)])
+    w.p(f"The better algorithm is {g['T_s'] / f['T_s']:.1f} times faster on one CPU, while {int(g['p'])} workers speed the full "
+        f"comparison up {g['speedup']:.1f} times. Together they give {g['T_s'] / f['T_p']:.1f} times. "
+        "The gain is below N because the count of concurrent events per row costs the same in both. The speedups in Section 6 "
+        "are therefore relative to the serial version of the same algorithm, not to the best serial program.")
+
     w.h("8. Conclusion")
     w.p(f"The program runs real communicating processes, timestamps their events with vector clocks, finds all concurrent pairs "
         f"and draws the happens-before graph. The parallel detector gives exactly the serial result and reaches a speedup of "
@@ -286,8 +333,8 @@ def build(members):
         "block split a poor choice, and equal-work chunks or a cyclic split solve it.")
     w.p("The main limits are that the graph is readable only for small runs (the program stops drawing above 400 events), and that "
         "comparing all pairs grows with E². For small inputs the serial program is the better choice, since copying and messages cost "
-        "more than the comparisons. A further step would be to test a → b from a single counter: when a and b are in different "
-        "processes, a → b holds exactly when b's counter for a's process has reached a's own counter. That would remove the factor N from each comparison.")
+        "more than the comparisons. Since the events of one process are already in order, binary search could count the concurrent events without "
+        "comparing every pair. The TCP mode has no encryption or password and does not survive the crash of a node.")
 
     w.h("References")
     w.bullets([
@@ -295,6 +342,8 @@ def build(members):
         "C. J. Fidge, “Timestamps in Message-Passing Systems That Preserve the Partial Ordering”, 11th Australian Computer Science Conference, 1988.",
         "F. Mattern, “Virtual Time and Global States of Distributed Systems”, Parallel and Distributed Algorithms, 1989.",
         "A. H. Karp and H. P. Flatt, “Measuring Parallel Processor Performance”, Communications of the ACM, 33(5), 1990.",
+        "M. Raynal, A. Schiper and S. Toueg, “The Causal Ordering Abstraction and a Simple Way to Implement It”, Information Processing Letters, 39(6), 1991.",
+        "J. L. Gustafson, “Reevaluating Amdahl's Law”, Communications of the ACM, 31(5), 1988.",
         "I. Foster, Designing and Building Parallel Programs, Addison-Wesley, 1995 (PCAM)."])
     path = os.path.join(HERE, "Report.docx")
     d.save(path)

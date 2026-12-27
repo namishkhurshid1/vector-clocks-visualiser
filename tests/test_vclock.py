@@ -1,14 +1,25 @@
 """Correctness tests. Run with: python -m pytest"""
 
+import json
+import socket
+import subprocess
+import sys
+import threading
+import time
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
+
 import numpy as np
 import pytest
 
+from vclock.bugs import find_overtaking, find_races
 from vclock.clock import VectorClock, concurrent, happens_before
 from vclock.detect import detect_serial
 from vclock.draw import build_graph, columns
 from vclock.parallel import SCHEDULES, WorkerTeam, equal_work_chunks
 from vclock.simulate import run_random, run_scenario
 from vclock.trace import Trace, synthetic_trace
+from vclock.web import make_server
 
 
 def reachable_pairs(trace):
@@ -129,3 +140,88 @@ def test_graph_has_every_event_and_edge():
     src = build_graph(t).source
     assert src.count("->") == len(t.edges())
     assert all(f"id=e{i} " in src for i in range(30))
+
+
+# ---- faster comparison ----
+def test_fast_comparison_identical_to_full():
+    with WorkerTeam(3) as team:
+        for n, e, seed in [(1, 30, 0), (2, 2, 1), (5, 700, 2), (16, 1500, 3)]:
+            t = synthetic_trace(n, e, seed)
+            clocks, owner = t.matrix(), t.owners()
+            want = detect_serial(clocks, want_pairs=True)
+            assert detect_serial(clocks, True, owner).same_as(want)
+            for schedule in SCHEDULES:
+                assert team.detect(clocks, schedule, want_pairs=True, owner=owner).same_as(want)
+
+
+# ---- bug detection and causal delivery ----
+def test_answer_overtakes_question_unless_delivery_is_causal():
+    plain, causal = run_scenario("overtake"), run_scenario("overtake", causal=True)
+    order = lambda t: [e.label for e in t.events if e.pid == 2]
+    assert order(plain) == ["got answer", "got question", "read chat"]
+    assert len(find_overtaking(plain)) == 1
+    assert order(causal) == ["got question", "got answer", "read chat"]
+    assert find_overtaking(causal) == []
+
+
+@pytest.mark.parametrize("seed", range(4))
+def test_causal_delivery_never_reorders_and_never_loses(seed):
+    t = run_random(5, 25, p_send=0.6, seed=seed, max_delay=0.03, causal=True)
+    assert find_overtaking(t) == []
+    assert sum(e.kind == "send" for e in t.events) == sum(e.kind == "recv" for e in t.events)
+
+
+def test_random_delays_do_reorder_without_causal_delivery():
+    assert any(find_overtaking(run_random(5, 25, 0.6, s, max_delay=0.03)) for s in range(3))
+
+
+def test_races_in_conflict_scenario():
+    t = run_scenario("conflict")
+    found = {frozenset((t.events[i].label + str(t.events[i].pid), t.events[j].label + str(t.events[j].pid)))
+             for i, j, _ in find_races(t)}
+    assert found == {frozenset(("write x=10", "write x=21")), frozenset(("read x0", "write x=21")),
+                     frozenset(("write x=10", "read x1"))}
+
+
+# ---- TCP nodes, each in its own process ----
+@pytest.mark.parametrize("late", [0, 1, 2])
+def test_tcp_nodes_even_if_one_starts_late(tmp_path, late):
+    socks = [socket.create_server(("127.0.0.1", 0)) for _ in range(3)]
+    peers = ",".join(f"127.0.0.1:{s.getsockname()[1]}" for s in socks)
+    for s in socks:
+        s.close()
+    procs = []
+    for i in sorted(range(3), key=lambda i: i == late):
+        time.sleep(1.0 if i == late else 0)
+        procs.append(subprocess.Popen([sys.executable, "-m", "vclock", "node", "--id", str(i), "--peers", peers,
+                                       "--scenario", "textbook", "--out", str(tmp_path)], stdout=subprocess.DEVNULL))
+    assert [p.wait(timeout=60) for p in procs] == [0, 0, 0]
+    assert Trace.load(tmp_path / "textbook.json") == run_scenario("textbook")
+
+
+# ---- dashboard ----
+@pytest.mark.filterwarnings("ignore:.*multi-threaded.*:DeprecationWarning")
+def test_dashboard_run():
+    server = make_server(0)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{server.server_address[1]}"
+
+    def post(options):
+        return urlopen(Request(base + "/api/run", json.dumps(options).encode(), {"Content-Type": "application/json"}))
+    try:
+        assert b"Vector Clocks" in urlopen(base).read()
+        with pytest.raises(HTTPError):
+            post({"processes": 1000})
+        post({"scenario": "conflict"})
+        for _ in range(200):
+            state = json.load(urlopen(base + "/api/state?run=1&since=0"))
+            if state["status"] != "running":
+                break
+            time.sleep(0.1)
+        assert state["status"] == "done", state["error"]
+        assert len(state["events"]) == 13 and state["report"]["concurrent"] == 14
+        assert len(state["report"]["races"]) == 3
+        assert b"<svg" in urlopen(base + "/api/graph.svg").read()
+    finally:
+        server.shutdown()
+        server.server_close()

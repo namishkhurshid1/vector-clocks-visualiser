@@ -1,0 +1,168 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Happens-before graph</title><style>
+body{font:15px/1.5 system-ui,sans-serif;margin:24px;color:#1d2733;background:#fff}
+h1{font-size:20px;margin:0 0 4px}#info{min-height:48px;margin:8px 0}
+#wrap{overflow-x:auto;border:1px solid #d5dbe1;border-radius:6px}
+.node{cursor:pointer}.node:focus{outline:2px solid #1d2733}
+.key span{display:inline-block;margin-right:16px}.key i{display:inline-block;width:14px;height:14px;
+border:1px solid #33475b;border-radius:3px;vertical-align:-2px;margin-right:5px}
+</style></head><body><h1>Happens-before graph</h1>
+<div>Click an event to see what it could have been influenced by. Click it again to clear.</div>
+<div class="key"><span><i style="background:#ffd966"></i>selected</span>
+<span><i style="background:#a9c8ee"></i>past (happened before)</span>
+<span><i style="background:#a8dcae"></i>future (happens after)</span>
+<span><i style="background:#f4a9a4"></i>concurrent</span></div>
+<div id="info" aria-live="polite">3 processes, 9 events, 0 concurrent pairs, 0 races, 1 overtaken messages.</div><div id="wrap"><svg width="1228pt" height="319pt"
+ viewBox="0.00 0.00 1227.70 319.20" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(21.6 297.6)">
+<title>happens_before</title>
+<polygon fill="white" stroke="transparent" points="-21.6,21.6 -21.6,-297.6 1206.1,-297.6 1206.1,21.6 -21.6,21.6"/>
+<!-- P0.1&#45;&gt;P0.2 -->
+<g id="edge1" class="edge">
+<title>P0.1&#45;&gt;P0.2</title>
+<path fill="none" stroke="#8795a5" d="M197.84,-258C211.59,-258 226.51,-258 239.65,-258"/>
+<polygon fill="#8795a5" stroke="#8795a5" points="239.75,-260.45 246.75,-258 239.75,-255.55 239.75,-260.45"/>
+</g>
+<!-- P0.2&#45;&gt;P0.3 -->
+<g id="edge2" class="edge">
+<title>P0.2&#45;&gt;P0.3</title>
+<path fill="none" stroke="#8795a5" d="M307.26,-258C324.48,-258 346.2,-258 364.5,-258"/>
+<polygon fill="#8795a5" stroke="#8795a5" points="364.59,-260.45 371.59,-258 364.59,-255.55 364.59,-260.45"/>
+</g>
+<!-- P0.2&#45;&gt;P2.2 -->
+<g id="edge8" class="edge">
+<title>P0.2&#45;&gt;P2.2</title>
+<path fill="none" stroke="#d97706" stroke-width="3" d="M307.33,-248.29C422.94,-211.3 836.65,-78.91 978.7,-33.45"/>
+<polygon fill="#d97706" stroke="#d97706" stroke-width="3" points="979.74,-35.69 985.66,-31.23 978.25,-31.03 979.74,-35.69"/>
+</g>
+<!-- P0.3&#45;&gt;P1.1 -->
+<g id="edge3" class="edge">
+<title>P0.3&#45;&gt;P1.1</title>
+<path fill="none" stroke="#1f5fae" stroke-width="1.6" d="M420.98,-239.77C442.95,-218.68 479.16,-183.92 503.05,-160.99"/>
+<polygon fill="#1f5fae" stroke="#1f5fae" stroke-width="1.6" points="504.89,-162.62 508.25,-156 501.5,-159.08 504.89,-162.62"/>
+</g>
+<!-- P1.1&#45;&gt;P1.2 -->
+<g id="edge4" class="edge">
+<title>P1.1&#45;&gt;P1.2</title>
+<path fill="none" stroke="#8795a5" d="M568.28,-138C579.35,-138 591.43,-138 602.88,-138"/>
+<polygon fill="#8795a5" stroke="#8795a5" points="602.91,-140.45 609.91,-138 602.91,-135.55 602.91,-140.45"/>
+</g>
+<!-- P1.2&#45;&gt;P1.3 -->
+<g id="edge5" class="edge">
+<title>P1.2&#45;&gt;P1.3</title>
+<path fill="none" stroke="#8795a5" d="M694.32,-138C710.02,-138 727.63,-138 742.55,-138"/>
+<polygon fill="#8795a5" stroke="#8795a5" points="742.64,-140.45 749.64,-138 742.64,-135.55 742.64,-140.45"/>
+</g>
+<!-- P1.3&#45;&gt;P2.1 -->
+<g id="edge6" class="edge">
+<title>P1.3&#45;&gt;P2.1</title>
+<path fill="none" stroke="#1f5fae" stroke-width="1.6" d="M795.98,-119.77C817.95,-98.68 854.16,-63.92 878.05,-40.99"/>
+<polygon fill="#1f5fae" stroke="#1f5fae" stroke-width="1.6" points="879.89,-42.62 883.25,-36 876.5,-39.08 879.89,-42.62"/>
+</g>
+<!-- P2.1&#45;&gt;P2.2 -->
+<g id="edge7" class="edge">
+<title>P2.1&#45;&gt;P2.2</title>
+<path fill="none" stroke="#8795a5" d="M939.17,-18C951.55,-18 965.54,-18 978.65,-18"/>
+<polygon fill="#8795a5" stroke="#8795a5" points="978.82,-20.45 985.82,-18 978.82,-15.55 978.82,-20.45"/>
+</g>
+<!-- P2.2&#45;&gt;P2.3 -->
+<g id="edge9" class="edge">
+<title>P2.2&#45;&gt;P2.3</title>
+<path fill="none" stroke="#8795a5" d="M1068.28,-18C1082.45,-18 1098.27,-18 1112.31,-18"/>
+<polygon fill="#8795a5" stroke="#8795a5" points="1112.47,-20.45 1119.47,-18 1112.47,-15.55 1112.47,-20.45"/>
+</g>
+<!-- proc0 -->
+<g id="node1" class="node">
+<title>proc0</title>
+<text text-anchor="middle" x="27" y="-254.2" font-family="Helvetica,sans-Serif" font-size="16.00">P0</text>
+</g>
+<!-- proc1 -->
+<g id="node2" class="node">
+<title>proc1</title>
+<text text-anchor="middle" x="27" y="-134.2" font-family="Helvetica,sans-Serif" font-size="16.00">P1</text>
+</g>
+<!-- proc2 -->
+<g id="node3" class="node">
+<title>proc2</title>
+<text text-anchor="middle" x="27" y="-14.2" font-family="Helvetica,sans-Serif" font-size="16.00">P2</text>
+</g>
+<!-- P0.1 -->
+<g id="e0" class="node">
+<title>P0.1</title>
+<path fill="#ffffff" stroke="#33475b" d="M185.5,-276C185.5,-276 118.5,-276 118.5,-276 112.5,-276 106.5,-270 106.5,-264 106.5,-264 106.5,-252 106.5,-252 106.5,-246 112.5,-240 118.5,-240 118.5,-240 185.5,-240 185.5,-240 191.5,-240 197.5,-246 197.5,-252 197.5,-252 197.5,-264 197.5,-264 197.5,-270 191.5,-276 185.5,-276"/>
+<text text-anchor="middle" x="152" y="-261.2" font-family="Helvetica,sans-Serif" font-size="11.00">write question</text>
+<text text-anchor="middle" x="152" y="-249.2" font-family="Helvetica,sans-Serif" font-size="11.00">(1,0,0)</text>
+</g>
+<!-- P0.2 -->
+<g id="e1" class="node">
+<title>P0.2</title>
+<path fill="#dbe9f9" stroke="#33475b" d="M295,-276C295,-276 259,-276 259,-276 253,-276 247,-270 247,-264 247,-264 247,-252 247,-252 247,-246 253,-240 259,-240 259,-240 295,-240 295,-240 301,-240 307,-246 307,-252 307,-252 307,-264 307,-264 307,-270 301,-276 295,-276"/>
+<text text-anchor="middle" x="277" y="-261.2" font-family="Helvetica,sans-Serif" font-size="11.00">question</text>
+<text text-anchor="middle" x="277" y="-249.2" font-family="Helvetica,sans-Serif" font-size="11.00">(2,0,0)</text>
+</g>
+<!-- P0.3 -->
+<g id="e2" class="node">
+<title>P0.3</title>
+<path fill="#dbe9f9" stroke="#33475b" d="M420,-276C420,-276 384,-276 384,-276 378,-276 372,-270 372,-264 372,-264 372,-252 372,-252 372,-246 378,-240 384,-240 384,-240 420,-240 420,-240 426,-240 432,-246 432,-252 432,-252 432,-264 432,-264 432,-270 426,-276 420,-276"/>
+<text text-anchor="middle" x="402" y="-261.2" font-family="Helvetica,sans-Serif" font-size="11.00">question</text>
+<text text-anchor="middle" x="402" y="-249.2" font-family="Helvetica,sans-Serif" font-size="11.00">(3,0,0)</text>
+</g>
+<!-- P1.1 -->
+<g id="e3" class="node">
+<title>P1.1</title>
+<path fill="#dff2e1" stroke="#33475b" d="M556,-156C556,-156 498,-156 498,-156 492,-156 486,-150 486,-144 486,-144 486,-132 486,-132 486,-126 492,-120 498,-120 498,-120 556,-120 556,-120 562,-120 568,-126 568,-132 568,-132 568,-144 568,-144 568,-150 562,-156 556,-156"/>
+<text text-anchor="middle" x="527" y="-141.2" font-family="Helvetica,sans-Serif" font-size="11.00">got question</text>
+<text text-anchor="middle" x="527" y="-129.2" font-family="Helvetica,sans-Serif" font-size="11.00">(3,1,0)</text>
+</g>
+<!-- P1.2 -->
+<g id="e4" class="node">
+<title>P1.2</title>
+<path fill="#ffffff" stroke="#33475b" d="M682,-156C682,-156 622,-156 622,-156 616,-156 610,-150 610,-144 610,-144 610,-132 610,-132 610,-126 616,-120 622,-120 622,-120 682,-120 682,-120 688,-120 694,-126 694,-132 694,-132 694,-144 694,-144 694,-150 688,-156 682,-156"/>
+<text text-anchor="middle" x="652" y="-141.2" font-family="Helvetica,sans-Serif" font-size="11.00">write answer</text>
+<text text-anchor="middle" x="652" y="-129.2" font-family="Helvetica,sans-Serif" font-size="11.00">(3,2,0)</text>
+</g>
+<!-- P1.3 -->
+<g id="e5" class="node">
+<title>P1.3</title>
+<path fill="#dbe9f9" stroke="#33475b" d="M792,-156C792,-156 762,-156 762,-156 756,-156 750,-150 750,-144 750,-144 750,-132 750,-132 750,-126 756,-120 762,-120 762,-120 792,-120 792,-120 798,-120 804,-126 804,-132 804,-132 804,-144 804,-144 804,-150 798,-156 792,-156"/>
+<text text-anchor="middle" x="777" y="-141.2" font-family="Helvetica,sans-Serif" font-size="11.00">answer</text>
+<text text-anchor="middle" x="777" y="-129.2" font-family="Helvetica,sans-Serif" font-size="11.00">(3,3,0)</text>
+</g>
+<!-- P2.1 -->
+<g id="e6" class="node">
+<title>P2.1</title>
+<path fill="#dff2e1" stroke="#33475b" d="M927,-36C927,-36 877,-36 877,-36 871,-36 865,-30 865,-24 865,-24 865,-12 865,-12 865,-6 871,0 877,0 877,0 927,0 927,0 933,0 939,-6 939,-12 939,-12 939,-24 939,-24 939,-30 933,-36 927,-36"/>
+<text text-anchor="middle" x="902" y="-21.2" font-family="Helvetica,sans-Serif" font-size="11.00">got answer</text>
+<text text-anchor="middle" x="902" y="-9.2" font-family="Helvetica,sans-Serif" font-size="11.00">(3,3,1)</text>
+</g>
+<!-- P2.2 -->
+<g id="e7" class="node">
+<title>P2.2</title>
+<path fill="#dff2e1" stroke="#33475b" d="M1056,-36C1056,-36 998,-36 998,-36 992,-36 986,-30 986,-24 986,-24 986,-12 986,-12 986,-6 992,0 998,0 998,0 1056,0 1056,0 1062,0 1068,-6 1068,-12 1068,-12 1068,-24 1068,-24 1068,-30 1062,-36 1056,-36"/>
+<text text-anchor="middle" x="1027" y="-21.2" font-family="Helvetica,sans-Serif" font-size="11.00">got question</text>
+<text text-anchor="middle" x="1027" y="-9.2" font-family="Helvetica,sans-Serif" font-size="11.00">(3,3,2)</text>
+</g>
+<!-- P2.3 -->
+<g id="e8" class="node">
+<title>P2.3</title>
+<path fill="#ffffff" stroke="#33475b" d="M1172.5,-36C1172.5,-36 1131.5,-36 1131.5,-36 1125.5,-36 1119.5,-30 1119.5,-24 1119.5,-24 1119.5,-12 1119.5,-12 1119.5,-6 1125.5,0 1131.5,0 1131.5,0 1172.5,0 1172.5,0 1178.5,0 1184.5,-6 1184.5,-12 1184.5,-12 1184.5,-24 1184.5,-24 1184.5,-30 1178.5,-36 1172.5,-36"/>
+<text text-anchor="middle" x="1152" y="-21.2" font-family="Helvetica,sans-Serif" font-size="11.00">read chat</text>
+<text text-anchor="middle" x="1152" y="-9.2" font-family="Helvetica,sans-Serif" font-size="11.00">(3,3,3)</text>
+</g>
+</g>
+</svg>
+</div><script>
+const E=[{"name": "P0.1 write question", "clock": [1, 0, 0]}, {"name": "P0.2 question", "clock": [2, 0, 0]}, {"name": "P0.3 question", "clock": [3, 0, 0]}, {"name": "P1.1 got question", "clock": [3, 1, 0]}, {"name": "P1.2 write answer", "clock": [3, 2, 0]}, {"name": "P1.3 answer", "clock": [3, 3, 0]}, {"name": "P2.1 got answer", "clock": [3, 3, 1]}, {"name": "P2.2 got question", "clock": [3, 3, 2]}, {"name": "P2.3 read chat", "clock": [3, 3, 3]}], home=document.getElementById("info").textContent; let picked=-1;
+const shape=i=>document.querySelector("#e"+i+" path, #e"+i+" polygon");
+const le=(a,b)=>a.every((x,k)=>x<=b[k]);
+E.forEach((e,i)=>{const g=document.getElementById("e"+i), s=shape(i); e.fill=s.getAttribute("fill");
+ g.setAttribute("tabindex","0"); g.setAttribute("role","button");
+ g.onclick=()=>pick(i); g.onkeydown=v=>{if(v.key==="Enter"||v.key===" "){v.preventDefault();pick(i)}}});
+function pick(i){picked=picked===i?-1:i; const out={past:[],future:[],conc:[]};
+ E.forEach((e,j)=>{let c=e.fill; if(picked>=0){ if(j===picked)c="#ffd966";
+  else if(le(e.clock,E[picked].clock)){c="#a9c8ee";out.past.push(e.name)}
+  else if(le(E[picked].clock,e.clock)){c="#a8dcae";out.future.push(e.name)}
+  else{c="#f4a9a4";out.conc.push(e.name)}} shape(j).setAttribute("fill",c)});
+ document.getElementById("info").textContent=picked<0?home:
+  `${E[picked].name} (${E[picked].clock}): ${out.past.length} before, ${out.future.length} after, `+
+  `${out.conc.length} concurrent`+(out.conc.length?": "+out.conc.slice(0,30).join(", ")+(out.conc.length>30?", ...":""):"");}
+</script></body></html>

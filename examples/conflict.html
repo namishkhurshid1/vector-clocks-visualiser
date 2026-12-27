@@ -11,7 +11,7 @@ border:1px solid #33475b;border-radius:3px;vertical-align:-2px;margin-right:5px}
 <span><i style="background:#a9c8ee"></i>past (happened before)</span>
 <span><i style="background:#a8dcae"></i>future (happens after)</span>
 <span><i style="background:#f4a9a4"></i>concurrent</span></div>
-<div id="info" aria-live="polite">3 processes, 13 events, 14 concurrent pairs.</div><div id="wrap"><svg width="1241pt" height="319pt"
+<div id="info" aria-live="polite">3 processes, 13 events, 14 concurrent pairs, 3 races, 0 overtaken messages.</div><div id="wrap"><svg width="1241pt" height="319pt"
  viewBox="0.00 0.00 1240.70 319.20" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(21.6 297.6)">
 <title>happens_before</title>
@@ -22,11 +22,29 @@ border:1px solid #33475b;border-radius:3px;vertical-align:-2px;margin-right:5px}
 <path fill="none" stroke="#8795a5" d="M179.12,-258C195.73,-258 217.31,-258 235.98,-258"/>
 <polygon fill="#8795a5" stroke="#8795a5" points="236.24,-260.45 243.24,-258 236.24,-255.55 236.24,-260.45"/>
 </g>
+<!-- P0.1&#45;&gt;P1.2 -->
+<g id="edge15" class="edge">
+<title>P0.1&#45;&gt;P1.2</title>
+<path fill="none" stroke="#7e3fb5" stroke-width="2.5" d="M170.98,-239.77C194.62,-217.09 234.72,-178.59 258.25,-156"/>
+<text text-anchor="middle" x="193.12" y="-200.69" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#7e3fb5">race on x</text>
+</g>
 <!-- P0.2&#45;&gt;P0.3 -->
 <g id="edge2" class="edge">
 <title>P0.2&#45;&gt;P0.3</title>
 <path fill="none" stroke="#8795a5" d="M310.83,-258C327.91,-258 348.64,-258 366.01,-258"/>
 <polygon fill="#8795a5" stroke="#8795a5" points="366.23,-260.45 373.23,-258 366.23,-255.55 366.23,-260.45"/>
+</g>
+<!-- P0.2&#45;&gt;P1.1 -->
+<g id="edge16" class="edge">
+<title>P0.2&#45;&gt;P1.1</title>
+<path fill="none" stroke="#7e3fb5" stroke-width="2.5" d="M258.02,-239.77C234.38,-217.09 194.28,-178.59 170.75,-156"/>
+<text text-anchor="middle" x="192.88" y="-190.69" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#7e3fb5">race on x</text>
+</g>
+<!-- P0.2&#45;&gt;P1.2 -->
+<g id="edge17" class="edge">
+<title>P0.2&#45;&gt;P1.2</title>
+<path fill="none" stroke="#7e3fb5" stroke-width="2.5" d="M277,-239.77C277,-217.09 277,-178.59 277,-156"/>
+<text text-anchor="middle" x="255.5" y="-200.69" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#7e3fb5">race on x</text>
 </g>
 <!-- P0.3&#45;&gt;P0.4 -->
 <g id="edge3" class="edge">

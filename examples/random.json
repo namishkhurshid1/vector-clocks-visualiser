@@ -4,11 +4,109 @@
   {
    "pid": 0,
    "seq": 1,
-   "kind": "recv",
+   "kind": "local",
    "clock": [
     1,
-    1,
     0,
+    0,
+    0
+   ],
+   "label": "write y",
+   "msg": "",
+   "peer": -1
+  },
+  {
+   "pid": 0,
+   "seq": 2,
+   "kind": "local",
+   "clock": [
+    2,
+    0,
+    0,
+    0
+   ],
+   "label": "read x",
+   "msg": "",
+   "peer": -1
+  },
+  {
+   "pid": 0,
+   "seq": 3,
+   "kind": "local",
+   "clock": [
+    3,
+    0,
+    0,
+    0
+   ],
+   "label": "write y",
+   "msg": "",
+   "peer": -1
+  },
+  {
+   "pid": 0,
+   "seq": 4,
+   "kind": "local",
+   "clock": [
+    4,
+    0,
+    0,
+    0
+   ],
+   "label": "write x",
+   "msg": "",
+   "peer": -1
+  },
+  {
+   "pid": 0,
+   "seq": 5,
+   "kind": "local",
+   "clock": [
+    5,
+    0,
+    0,
+    0
+   ],
+   "label": "write x",
+   "msg": "",
+   "peer": -1
+  },
+  {
+   "pid": 0,
+   "seq": 6,
+   "kind": "recv",
+   "clock": [
+    6,
+    0,
+    2,
+    0
+   ],
+   "label": "",
+   "msg": "P2#1",
+   "peer": 2
+  },
+  {
+   "pid": 0,
+   "seq": 7,
+   "kind": "local",
+   "clock": [
+    7,
+    0,
+    2,
+    0
+   ],
+   "label": "write y",
+   "msg": "",
+   "peer": -1
+  },
+  {
+   "pid": 0,
+   "seq": 8,
+   "kind": "recv",
+   "clock": [
+    8,
+    1,
+    2,
     0
    ],
    "label": "",
@@ -17,86 +115,30 @@
   },
   {
    "pid": 0,
-   "seq": 2,
-   "kind": "local",
+   "seq": 9,
+   "kind": "recv",
    "clock": [
+    9,
     2,
-    1,
-    0,
-    0
-   ],
-   "label": "",
-   "msg": "",
-   "peer": -1
-  },
-  {
-   "pid": 0,
-   "seq": 3,
-   "kind": "send",
-   "clock": [
-    3,
-    1,
-    0,
-    0
-   ],
-   "label": "",
-   "msg": "P0#1",
-   "peer": 3
-  },
-  {
-   "pid": 0,
-   "seq": 4,
-   "kind": "local",
-   "clock": [
-    4,
-    1,
-    0,
-    0
-   ],
-   "label": "",
-   "msg": "",
-   "peer": -1
-  },
-  {
-   "pid": 0,
-   "seq": 5,
-   "kind": "send",
-   "clock": [
-    5,
-    1,
-    0,
-    0
-   ],
-   "label": "",
-   "msg": "P0#2",
-   "peer": 3
-  },
-  {
-   "pid": 0,
-   "seq": 6,
-   "kind": "local",
-   "clock": [
     6,
-    1,
-    0,
-    0
+    3
    ],
    "label": "",
-   "msg": "",
-   "peer": -1
+   "msg": "P2#2",
+   "peer": 2
   },
   {
    "pid": 0,
-   "seq": 7,
-   "kind": "send",
+   "seq": 10,
+   "kind": "recv",
    "clock": [
-    7,
-    1,
-    0,
-    0
+    10,
+    2,
+    11,
+    6
    ],
    "label": "",
-   "msg": "P0#3",
+   "msg": "P2#4",
    "peer": 2
   },
   {
@@ -116,15 +158,15 @@
   {
    "pid": 1,
    "seq": 2,
-   "kind": "recv",
+   "kind": "send",
    "clock": [
     0,
     2,
-    3,
+    0,
     0
    ],
    "label": "",
-   "msg": "P2#1",
+   "msg": "P1#2",
    "peer": 2
   },
   {
@@ -134,67 +176,67 @@
    "clock": [
     0,
     3,
-    3,
+    0,
     0
    ],
-   "label": "",
+   "label": "write y",
    "msg": "",
    "peer": -1
   },
   {
    "pid": 1,
    "seq": 4,
-   "kind": "local",
+   "kind": "send",
    "clock": [
     0,
     4,
-    3,
+    0,
     0
    ],
    "label": "",
-   "msg": "",
-   "peer": -1
+   "msg": "P1#3",
+   "peer": 2
   },
   {
    "pid": 1,
    "seq": 5,
-   "kind": "local",
+   "kind": "send",
    "clock": [
     0,
     5,
-    3,
+    0,
     0
    ],
    "label": "",
-   "msg": "",
-   "peer": -1
+   "msg": "P1#4",
+   "peer": 3
   },
   {
    "pid": 1,
    "seq": 6,
-   "kind": "local",
+   "kind": "send",
    "clock": [
     0,
     6,
-    3,
+    0,
     0
    ],
    "label": "",
-   "msg": "",
-   "peer": -1
+   "msg": "P1#5",
+   "peer": 2
   },
   {
    "pid": 1,
    "seq": 7,
-   "kind": "send",
+   "kind": "recv",
    "clock": [
     0,
     7,
-    3,
-    0
+    10,
+    6
    ],
    "label": "",
-   "msg": "P1#2",
+   "msg": "P2#3",
    "peer": 2
   },
   {
@@ -207,14 +249,14 @@
     1,
     0
    ],
-   "label": "",
+   "label": "write y",
    "msg": "",
    "peer": -1
   },
   {
    "pid": 2,
    "seq": 2,
-   "kind": "local",
+   "kind": "send",
    "clock": [
     0,
     0,
@@ -222,50 +264,50 @@
     0
    ],
    "label": "",
-   "msg": "",
-   "peer": -1
+   "msg": "P2#1",
+   "peer": 0
   },
   {
    "pid": 2,
    "seq": 3,
-   "kind": "send",
+   "kind": "local",
    "clock": [
     0,
     0,
     3,
     0
    ],
-   "label": "",
-   "msg": "P2#1",
-   "peer": 1
+   "label": "write x",
+   "msg": "",
+   "peer": -1
   },
   {
    "pid": 2,
    "seq": 4,
-   "kind": "local",
+   "kind": "recv",
    "clock": [
     0,
     0,
     4,
-    0
+    3
    ],
    "label": "",
-   "msg": "",
-   "peer": -1
+   "msg": "P3#2",
+   "peer": 3
   },
   {
    "pid": 2,
    "seq": 5,
-   "kind": "local",
+   "kind": "recv",
    "clock": [
     0,
-    0,
+    2,
     5,
-    0
+    3
    ],
    "label": "",
-   "msg": "",
-   "peer": -1
+   "msg": "P1#2",
+   "peer": 1
   },
   {
    "pid": 2,
@@ -273,22 +315,36 @@
    "kind": "send",
    "clock": [
     0,
-    0,
+    2,
     6,
-    0
+    3
    ],
    "label": "",
    "msg": "P2#2",
-   "peer": 3
+   "peer": 0
   },
   {
    "pid": 2,
    "seq": 7,
    "kind": "recv",
    "clock": [
-    3,
-    1,
+    0,
+    2,
     7,
+    6
+   ],
+   "label": "",
+   "msg": "P3#4",
+   "peer": 3
+  },
+  {
+   "pid": 2,
+   "seq": 8,
+   "kind": "recv",
+   "clock": [
+    0,
+    2,
+    8,
     6
    ],
    "label": "",
@@ -297,31 +353,73 @@
   },
   {
    "pid": 2,
-   "seq": 8,
-   "kind": "recv",
-   "clock": [
-    3,
-    7,
-    8,
-    6
-   ],
-   "label": "",
-   "msg": "P1#2",
-   "peer": 1
-  },
-  {
-   "pid": 2,
    "seq": 9,
    "kind": "recv",
    "clock": [
-    7,
-    7,
+    0,
+    2,
     9,
     6
    ],
    "label": "",
-   "msg": "P0#3",
+   "msg": "P3#3",
+   "peer": 3
+  },
+  {
+   "pid": 2,
+   "seq": 10,
+   "kind": "send",
+   "clock": [
+    0,
+    2,
+    10,
+    6
+   ],
+   "label": "",
+   "msg": "P2#3",
+   "peer": 1
+  },
+  {
+   "pid": 2,
+   "seq": 11,
+   "kind": "send",
+   "clock": [
+    0,
+    2,
+    11,
+    6
+   ],
+   "label": "",
+   "msg": "P2#4",
    "peer": 0
+  },
+  {
+   "pid": 2,
+   "seq": 12,
+   "kind": "recv",
+   "clock": [
+    0,
+    4,
+    12,
+    6
+   ],
+   "label": "",
+   "msg": "P1#3",
+   "peer": 1
+  },
+  {
+   "pid": 2,
+   "seq": 13,
+   "kind": "recv",
+   "clock": [
+    0,
+    6,
+    13,
+    6
+   ],
+   "label": "",
+   "msg": "P1#5",
+   "peer": 1
   },
   {
    "pid": 3,
@@ -333,14 +431,14 @@
     0,
     1
    ],
-   "label": "",
+   "label": "write x",
    "msg": "",
    "peer": -1
   },
   {
    "pid": 3,
    "seq": 2,
-   "kind": "local",
+   "kind": "send",
    "clock": [
     0,
     0,
@@ -348,63 +446,63 @@
     2
    ],
    "label": "",
-   "msg": "",
-   "peer": -1
+   "msg": "P3#1",
+   "peer": 2
   },
   {
    "pid": 3,
    "seq": 3,
-   "kind": "recv",
+   "kind": "send",
    "clock": [
     0,
     0,
-    6,
+    0,
     3
    ],
    "label": "",
-   "msg": "P2#2",
+   "msg": "P3#2",
    "peer": 2
   },
   {
    "pid": 3,
    "seq": 4,
-   "kind": "recv",
+   "kind": "local",
    "clock": [
-    3,
-    1,
-    6,
+    0,
+    0,
+    0,
     4
    ],
-   "label": "",
-   "msg": "P0#1",
-   "peer": 0
+   "label": "read y",
+   "msg": "",
+   "peer": -1
   },
   {
    "pid": 3,
    "seq": 5,
-   "kind": "local",
+   "kind": "send",
    "clock": [
-    3,
-    1,
-    6,
+    0,
+    0,
+    0,
     5
    ],
    "label": "",
-   "msg": "",
-   "peer": -1
+   "msg": "P3#3",
+   "peer": 2
   },
   {
    "pid": 3,
    "seq": 6,
    "kind": "send",
    "clock": [
-    3,
-    1,
-    6,
+    0,
+    0,
+    0,
     6
    ],
    "label": "",
-   "msg": "P3#1",
+   "msg": "P3#4",
    "peer": 2
   },
   {
@@ -412,42 +510,14 @@
    "seq": 7,
    "kind": "recv",
    "clock": [
+    0,
     5,
-    1,
-    6,
+    0,
     7
    ],
    "label": "",
-   "msg": "P0#2",
-   "peer": 0
-  },
-  {
-   "pid": 3,
-   "seq": 8,
-   "kind": "local",
-   "clock": [
-    5,
-    1,
-    6,
-    8
-   ],
-   "label": "",
-   "msg": "",
-   "peer": -1
-  },
-  {
-   "pid": 3,
-   "seq": 9,
-   "kind": "local",
-   "clock": [
-    5,
-    1,
-    6,
-    9
-   ],
-   "label": "",
-   "msg": "",
-   "peer": -1
+   "msg": "P1#4",
+   "peer": 1
   }
  ]
 }

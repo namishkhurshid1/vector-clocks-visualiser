@@ -1,4 +1,4 @@
-"""Draw speedup.png and efficiency.png from results/scaling.csv."""
+"""Draw the charts in results/ from scaling.csv and weak.csv."""
 from __future__ import annotations
 
 import csv
@@ -21,14 +21,14 @@ def load(folder):
         return rows, json.load(f)
 
 
-def _chart(rows, env, column, title, ylabel, ideal, path):
+def _chart(rows, env, column, title, ylabel, ideal, path, names=None):
     fig, ax = plt.subplots(figsize=(6.8, 4.1), dpi=170)
     procs = sorted({int(r["p"]) for r in rows})
     ax.plot(procs, [ideal(p) for p in procs], "--", color=MUTED, lw=1.3, label="ideal")
     for k, e in enumerate(sorted({int(r["events"]) for r in rows})):
         line = [r for r in rows if r["events"] == e]
         ax.plot([r["p"] for r in line], [r[column] for r in line], color=COLOURS[k], marker=MARKERS[k],
-                lw=2, ms=7, mec="white", mew=1, label=f"{e:,} events")
+                lw=2, ms=7, mec="white", mew=1, label=names[k] if names else f"{e:,} events")
     cores = env["logical_cpus"]
     top = 1.25 * max(r[column] for r in rows)
     ax.set_ylim(0, top)
@@ -50,12 +50,24 @@ def _chart(rows, env, column, title, ylabel, ideal, path):
     print("wrote", path)
 
 
+def _strong_and_weak(rows, env, folder):
+    """Same first problem size: fixed in one line, growing with p in the other."""
+    with open(os.path.join(folder, "weak.csv")) as f:
+        weak = [(int(r["p"]), float(r["weak_efficiency"])) for r in csv.DictReader(f)]
+    small = min(r["events"] for r in rows)
+    strong = [(int(r["p"]), r["efficiency"]) for r in rows if r["events"] == small]
+    fake = ([{"events": 1, "p": p, "e": e} for p, e in strong] + [{"events": 2, "p": p, "e": e} for p, e in weak])
+    _chart(fake, env, "e", "Strong and weak scaling", "efficiency", lambda p: 1,
+           os.path.join(folder, "weak.png"), names=["strong: fixed size", "weak: fixed work\nper worker"])
+
+
 def plot_all(folder="results"):
     rows, env = load(folder)
     _chart(rows, env, "speedup", "Speedup against number of workers", "speedup S = T_s / T_p",
            lambda p: p, os.path.join(folder, "speedup.png"))
     _chart(rows, env, "efficiency", "Efficiency against number of workers", "efficiency E = S / p",
            lambda p: 1, os.path.join(folder, "efficiency.png"))
+    _strong_and_weak(rows, env, folder)
 
 
 if __name__ == "__main__":

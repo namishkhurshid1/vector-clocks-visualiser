@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vector Clocks Visualiser</title>
+<style>
+:root{--ink:#1d2733;--soft:#5a6776;--line:#d5dbe1;--accent:#1f5fae}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,"Segoe UI",sans-serif;color:var(--ink);background:#f4f6f8;
+ display:grid;grid-template-columns:270px minmax(0,1fr);min-height:100vh}
+aside{background:#fff;border-right:1px solid var(--line);padding:18px}
+main{padding:18px;min-width:0}
+h1{font-size:19px;margin:0 0 14px}h2{font-size:15px;margin:0 0 6px}
+label{display:block;margin:0 0 11px;font-size:14px}
+label output{float:right;color:var(--soft)}
+select,input[type=range]{width:100%;margin-top:3px}select{padding:6px;font:inherit}
+.check{display:flex;gap:8px;align-items:flex-start}
+button{font:inherit;padding:8px 14px;border:1px solid var(--accent);border-radius:6px;background:#fff;color:var(--accent);cursor:pointer}
+button.go{width:100%;background:var(--accent);color:#fff;font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #f0b429;outline-offset:1px}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px}
+.stats{display:flex;gap:28px;flex-wrap:wrap}.stats b{display:block;font-size:22px}.stats span{color:var(--soft);font-size:13px}
+#scroll{overflow:auto;max-height:62vh}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--soft);margin-bottom:6px}
+.key i{display:inline-block;width:13px;height:13px;border:1px solid #33475b;border-radius:3px;vertical-align:-2px;margin-right:5px}
+.time{display:flex;gap:10px;align-items:center}.time input{flex:1;margin:0}
+#info{min-height:44px}
+.bugs{display:grid;grid-template-columns:1fr 1fr;gap:12px}.bugs ul{margin:0;padding:0;list-style:none;max-height:170px;overflow:auto}
+.bugs li button{border:0;padding:4px 6px;text-align:left;width:100%;color:var(--ink);font-size:14px}
+.bugs li button:hover{background:#eef3f9}
+.muted{color:var(--soft)}#error{color:#b3261e;margin-top:10px}
+svg text{font:11px system-ui,"Segoe UI",sans-serif;text-anchor:middle;pointer-events:none}
+svg g.ev{cursor:pointer}svg g.ev:focus{outline:none}svg g.ev:focus rect{stroke-width:3}
+@media(max-width:800px){body{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line)}.bugs{grid-template-columns:1fr}}
+</style></head><body>
+<aside><h1>Vector Clocks Visualiser</h1>
+<form id="form">
+<label>Scenario<select name="scenario"><option value="random">Random messages</option>
+<option value="textbook">Textbook example</option><option value="conflict">Conflicting writes</option>
+<option value="overtake">Answer overtakes question</option></select></label>
+<div id="random">
+<label>Processes <output></output><input type="range" name="processes" min="2" max="8" value="4"></label>
+<label>Steps per process <output></output><input type="range" name="steps" min="1" max="40" value="8"></label>
+<label>Chance of a send <output></output><input type="range" name="p_send" min="0" max="1" step="0.05" value="0.4"></label>
+<label>Largest network delay, ms <output></output><input type="range" name="delay" min="0" max="2000" step="50" value="600"></label>
+<label>Shared variables <output></output><input type="range" name="vars" min="0" max="6" value="2"></label>
+<label>Longest pause per step, ms <output></output><input type="range" name="pace" min="0" max="2000" step="50" value="500"></label>
+</div>
+<label class="check"><input type="checkbox" name="causal"><span>Causal delivery: hold a message until every message sent before it has arrived</span></label>
+<button class="go" id="go">Start run</button></form>
+<div id="error" role="alert"></div></aside>
+<main>
+<div class="card stats"><div><b id="sEvents">0</b><span>events</span></div><div><b id="sConc">0</b><span>concurrent pairs</span></div>
+<div><b id="sRace">–</b><span>races</span></div><div><b id="sLate">–</b><span>overtaken messages</span></div>
+<div><b id="sStatus">Ready</b><span>status</span></div></div>
+<div class="card"><div class="key"><span><i style="background:#dbe9f9"></i>send</span><span><i style="background:#dff2e1"></i>receive</span>
+<span><i style="background:#fff"></i>local</span><span id="key2" hidden><i style="background:#ffd966"></i>selected &nbsp;
+<i style="background:#a9c8ee"></i>past &nbsp;<i style="background:#a8dcae"></i>future &nbsp;<i style="background:#f4a9a4"></i>concurrent</span></div>
+<div id="scroll"><svg id="svg" role="group" aria-label="Happens-before graph" width="600" height="120"></svg></div>
+<div class="time"><button id="play" type="button">Replay</button><input id="slider" type="range" min="0" max="0" value="0" aria-label="Events shown">
+<span id="shown" class="muted">0 / 0</span></div></div>
+<div class="card" id="info" aria-live="polite">Start a run, then click any event to see its past, its future and what is concurrent with it.</div>
+<div class="bugs"><div class="card"><h2>Races</h2><ul id="races"><li class="muted">Shown when the run ends.</li></ul></div>
+<div class="card"><h2>Messages out of causal order</h2><ul id="late"><li class="muted">Shown when the run ends.</li></ul></div></div>
+<div><button id="dlSvg" type="button" disabled>Download Graphviz graph</button> <button id="dlJson" type="button" disabled>Download trace</button></div>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), XG=122, YG=92, W=96, H=38;
+let run=0,since=0,n=0,placed=[],byId={},sends={},queue=[],conc=[0],report=null,picked=null,pair=null,follow=true,timer=null,busy=false;
+const le=(a,b)=>a.every((x,k)=>x<=b[k]);
+const el=(tag,at,parent,text)=>{const e=document.createElementNS("http://www.w3.org/2000/svg",tag);
+ for(const k in at)e.setAttribute(k,at[k]); if(text!=null)e.textContent=text; parent&&parent.append(e); return e};
+const cut=(s,m)=>s.length>m?s.slice(0,m-1)+"…":s;
+const name=e=>(e.id+" "+e.label).trim();
+
+function reset(){since=0;placed=[];byId={};sends={};queue=[];conc=[0];report=null;picked=pair=null;follow=true;stop();
+ for(const id of["races","late"])$(id).innerHTML='<li class="muted">Shown when the run ends.</li>';
+ $("dlSvg").disabled=$("dlJson").disabled=true}
+
+// An event is placed once everything it depends on is there, so the picture is always a consistent state.
+function place(events){queue.push(...events);let moved=true;
+ while(moved){moved=false;queue=queue.filter(e=>{
+  const prev=e.seq>1?byId["P"+e.pid+"."+(e.seq-1)]:null, send=e.kind==="recv"?sends[e.msg]:null;
+  if((e.seq>1&&!prev)||(e.kind==="recv"&&!send))return true;
+  e.col=Math.max(prev?prev.col:0,send?send.col:0)+1;e.prev=prev;e.from=send;
+  conc.push(conc[conc.length-1]+placed.filter(o=>!le(o.clock,e.clock)&&!le(e.clock,o.clock)).length);
+  placed.push(e);byId[e.id]=e;if(e.kind==="send")sends[e.msg]=e;moved=true;return false})}}
+
+function draw(){const s=$("slider");s.max=placed.length;if(follow)s.value=placed.length;
+ const k=+s.value,show=placed.slice(0,k),svg=$("svg");
+ $("shown").textContent=k+" / "+placed.length;$("sEvents").textContent=k;$("sConc").textContent=conc[k];
+ const width=60+XG*(Math.max(4,...placed.map(e=>e.col))+.6),height=YG*Math.max(n,1)+6;
+ svg.setAttribute("width",width);svg.setAttribute("height",height);
+ const focused=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.id:null;
+ svg.replaceChildren();
+ const defs=el("defs",{},svg);
+ for(const[id,c]of[["g","#8795a5"],["b","#1f5fae"],["o","#d97706"]]){
+  const m=el("marker",{id:"m"+id,viewBox:"0 0 8 8",refX:8,refY:4,markerWidth:8,markerHeight:8,markerUnits:"userSpaceOnUse",orient:"auto"},defs);
+  el("path",{d:"M0 0L8 4L0 8z",fill:c},m)}
+ const x=e=>50+(e.col-.5)*XG,y=e=>e.pid*YG+YG/2, ids=new Set(show.map(e=>e.id));
+ for(let p=0;p<n;p++)el("line",{x1:40,x2:width,y1:p*YG+YG/2,y2:p*YG+YG/2,stroke:"#eceff2"},svg);
+ const lateSet=new Set(report?report.overtaking.map(o=>o.late):[]);
+ for(const e of show){
+  if(e.prev)el("line",{x1:x(e.prev)+W/2,y1:y(e),x2:x(e)-W/2,y2:y(e),stroke:"#8795a5","stroke-width":1.3,"marker-end":"url(#mg)"},svg);
+  if(e.from){const down=y(e)>y(e.from)?1:-1,o=lateSet.has(e.id);
+   el("line",{x1:x(e.from)+W/4,y1:y(e.from)+down*H/2,x2:x(e)-W/4,y2:y(e)-down*H/2,stroke:o?"#d97706":"#1f5fae",
+    "stroke-width":o?3:1.8,"marker-end":o?"url(#mo)":"url(#mb)"},svg)}}
+ if(pair&&pair.every(i=>ids.has(i))){const[a,b]=pair.map(i=>byId[i]);
+  if(a.pid!==b.pid)el("line",{x1:x(a),y1:y(a),x2:x(b),y2:y(b),stroke:"#7e3fb5","stroke-width":3,"stroke-dasharray":"7 5"},svg)}
+ const sel=picked&&ids.has(picked)?byId[picked]:null,count={past:0,future:0},list=[];
+ for(const e of show){let c={send:"#dbe9f9",recv:"#dff2e1",local:"#fff"}[e.kind],rel=e.kind;
+  if(sel){if(e===sel){c="#ffd966";rel="selected"}else if(le(e.clock,sel.clock)){c="#a9c8ee";rel="past";count.past++}
+   else if(le(sel.clock,e.clock)){c="#a8dcae";rel="future";count.future++}else{c="#f4a9a4";rel="concurrent";list.push(name(e))}}
+  const inPair=pair&&pair.includes(e.id);
+  const g=el("g",{class:"ev",tabindex:0,role:"button","data-id":e.id,"aria-label":name(e)+", clock "+e.clock.join(" ")+", "+rel},svg);
+  el("title",{},g,name(e)+" ("+e.clock+")");
+  el("rect",{x:x(e)-W/2,y:y(e)-H/2,width:W,height:H,rx:8,fill:c,stroke:inPair?"#7e3fb5":"#33475b","stroke-width":inPair?3:1},g);
+  el("text",{x:x(e),y:y(e)-3},g,cut(e.label||e.id,16));el("text",{x:x(e),y:y(e)+12},g,cut("("+e.clock+")",19));
+  g.onclick=()=>{picked=picked===e.id?null:e.id;pair=null;draw()};
+  g.onkeydown=v=>{if(v.key==="Enter"||v.key===" "){v.preventDefault();g.onclick()}};
+  if(e.id===focused)g.focus({preventScroll:true})}
+ const names=el("g",{id:"names"},svg);        // process names stay visible while scrolling
+ el("rect",{width:38,height,fill:"#fff",opacity:.92},names);
+ for(let p=0;p<n;p++)el("text",{x:18,y:p*YG+YG/2+5},names,"P"+p).style.font="600 15px system-ui";
+ pin();$("key2").hidden=!sel;
+ if(sel)$("info").textContent=`${name(sel)}, clock (${sel.clock}): ${count.past} before it, ${count.future} after it, ${list.length} concurrent`+
+  (list.length?": "+list.slice(0,25).join(", ")+(list.length>25?", …":""):".");
+ else if(!pair&&placed.length)$("info").textContent="Click any event to see its past, its future and what is concurrent with it.";
+ if(follow&&busy)$("scroll").scrollLeft=1e6}
+
+const pin=()=>{const g=$("names");g&&g.setAttribute("transform",`translate(${$("scroll").scrollLeft})`)};$("scroll").onscroll=pin;
+function choose(a,b,text){stop();picked=null;pair=[a,b];follow=true;draw();$("info").textContent=text;
+ const x=50+(Math.min(byId[a].col,byId[b].col)-1)*XG;$("scroll").scrollLeft=x-60}
+function fill(id,items,none){const ul=$(id);ul.replaceChildren();
+ if(!items.length){const li=document.createElement("li");li.className="muted";li.textContent=none;ul.append(li)}
+ for(const[a,b,short,text]of items){const li=document.createElement("li"),bt=document.createElement("button");
+  bt.type="button";bt.textContent=short;bt.onclick=()=>choose(a,b,text);li.append(bt);ul.append(li)}}
+function showReport(){const r=report;$("sConc").textContent=r.concurrent;$("sRace").textContent=r.races.length;$("sLate").textContent=r.overtaking.length;
+ fill("races",r.races.map(o=>[o.a,o.b,`${o.var}: ${name(byId[o.a])} and ${name(byId[o.b])}`,
+  `Race on ${o.var}: ${name(byId[o.a])} and ${name(byId[o.b])} are concurrent and at least one of them writes, so the result depends on timing.`]),"None found.");
+ fill("late",r.overtaking.map(o=>{const L=byId[o.late],E=byId[o.early];return[o.late,o.early,`${L.msg} overtaken by ${E.msg} at P${L.pid}`,
+  `${L.msg} was sent before ${E.msg}, but P${L.pid} received ${E.msg} first. Causal delivery would have held ${E.msg} back.`]}),"None.");
+ $("dlSvg").disabled=$("dlJson").disabled=false}
+
+async function poll(){try{const s=await(await fetch(`/api/state?run=${run}&since=${since}`)).json();
+  if(s.run!==run||s.since!==since){reset();run=s.run}
+  n=s.n;since=s.since+s.events.length;place(s.events);busy=s.status==="running";
+  $("sStatus").textContent={idle:"Ready",running:"Running",done:"Finished",failed:"Failed"}[s.status];$("go").disabled=busy;
+  if(s.status==="failed")$("error").textContent=s.error;
+  const first=s.report&&!report;if(first)report=s.report;
+  if(s.events.length||first)draw();if(first)showReport();
+  if(busy)setTimeout(poll,150)
+ }catch(e){busy=false;$("go").disabled=false;$("sStatus").textContent="Stopped";$("error").textContent="The dashboard program is not answering. Is it still running in the terminal?"}}
+
+$("form").onsubmit=async v=>{v.preventDefault();$("error").textContent="";
+ const o=Object.fromEntries(new FormData(v.target));o.causal=v.target.causal.checked;o.seed=Math.floor(Math.random()*1e9);$("go").disabled=true;
+ try{const r=await fetch("/api/run",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(o)});
+  if(!r.ok)throw Error((await r.json()).error);reset();$("sRace").textContent=$("sLate").textContent="–";draw();poll()}
+ catch(e){$("error").textContent=e.message;$("go").disabled=false}};
+const stop=()=>{clearInterval(timer);timer=null;$("play").textContent="Replay"};
+$("play").onclick=()=>{if(timer)return stop();follow=false;let k=+$("slider").value;if(k>=placed.length)k=0;$("play").textContent="Pause";
+ timer=setInterval(()=>{$("slider").value=++k;draw();if(k>=placed.length){stop();follow=true}},350)};
+$("slider").oninput=()=>{stop();follow=+$("slider").value===placed.length;draw()};
+$("dlSvg").onclick=()=>location.href="/api/graph.svg";$("dlJson").onclick=()=>location.href="/api/trace.json";
+const sync=()=>{for(const i of document.querySelectorAll("#random input"))i.parentNode.querySelector("output").textContent=i.value;
+ $("random").hidden=$("form").scenario.value!=="random"};
+$("form").oninput=sync;sync();poll();
+</script></body></html>

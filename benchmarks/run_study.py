@@ -1,9 +1,9 @@
 """Scalability study. Run from the project folder:
 
-    python -m benchmarks.run_study            (a few minutes)
+    python -m benchmarks.run_study            (5 to 10 minutes)
     python -m benchmarks.run_study --quick    (small sizes, to check that it works)
 
-Writes CSV tables, environment.json and two charts to results/.
+Writes CSV tables, environment.json and three charts to results/.
 T_s is the serial baseline (no workers, no shared memory). T_p is measured on a
 warm team and covers everything a call does: copy in, compare, collect, reduce.
 Starting the processes is a one-off cost and is reported in its own column.
@@ -90,6 +90,49 @@ def strong_scaling(sizes, procs, repeats):
     return rows
 
 
+def weak_scaling(base, procs, repeats):
+    """The number of pairs per worker is fixed, so events grow with the square root of p.
+
+    Long rows cost less per pair than short ones, so equal pairs are not equal time and
+    T_1 / T_p would look too good. The scaled speedup therefore uses the serial time
+    measured on the same, grown input.
+    """
+    rows = []
+    for p in procs:
+        e = round(base * p ** 0.5)
+        clocks = synthetic_trace(N, e, seed=1).matrix()
+        _, want = timed_serial(clocks)
+        ts, tp = [], []
+        with WorkerTeam(p) as team:
+            for _ in range(repeats):
+                ts.append(timed_serial(clocks)[0])
+                tp.append(checked(team, clocks, want).seconds)
+        s = median(ts) / median(tp)
+        rows.append({"p": p, "events": e, "pairs_per_worker": e * (e - 1) // 2 // p, "T_s": round(median(ts), 4),
+                     "T_p": round(median(tp), 4), "scaled_speedup": round(s, 3), "weak_efficiency": round(s / p, 3)})
+    return rows
+
+
+def compare_kernels(e, p, repeats):
+    """Full comparison (2N entries per pair) against the fast one (2 entries per pair)."""
+    trace = synthetic_trace(N, e, seed=1)
+    clocks, owner = trace.matrix(), trace.owners()
+    want, rows = detect_serial(clocks), []
+    with WorkerTeam(p) as team:
+        for name, own in (("full", None), ("fast", owner)):
+            ts, tp = [], []
+            for _ in range(repeats):
+                t = time.perf_counter()
+                r = detect_serial(clocks, owner=own)
+                ts.append(time.perf_counter() - t)
+                if not r.same_as(want):
+                    raise SystemExit("the two comparisons disagree")
+                tp.append(checked(team, clocks, want, owner=own).seconds)
+            rows.append({"kernel": name, "events": e, "p": p, "T_s": round(median(ts), 4),
+                         "T_p": round(median(tp), 4), "speedup": round(median(ts) / median(tp), 3)})
+    return rows
+
+
 def compare(e, settings, repeats):
     """Time each (label columns, p, detect options) setting on the same trace."""
     clocks = synthetic_trace(N, e, seed=1).matrix()
@@ -126,6 +169,8 @@ def main():
         json.dump(env, f, indent=1)
     print(env)
     write(os.path.join(a.out, "scaling.csv"), strong_scaling(sizes, procs, repeats))
+    write(os.path.join(a.out, "weak.csv"), weak_scaling(sizes[0], procs, repeats))
+    write(os.path.join(a.out, "kernels.csv"), compare_kernels(sizes[-1], p_main, repeats))
     write(os.path.join(a.out, "schedules.csv"), compare(
         sizes[-1], [({"schedule": s}, p, {"schedule": s}) for p in sorted({p_main, 4, 8}) for s in SCHEDULES], repeats))
     write(os.path.join(a.out, "granularity.csv"), compare(

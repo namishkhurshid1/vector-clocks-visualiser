@@ -40,8 +40,13 @@ def columns(trace: Trace) -> list:
     return col
 
 
-def build_graph(trace: Trace, pairs=None) -> graphviz.Digraph:
-    """`pairs`: concurrent (i, j) index pairs to join with dashed lines, or None."""
+def build_graph(trace: Trace, pairs=None, races=(), overtaking=()) -> graphviz.Digraph:
+    """`pairs`: concurrent (i, j) index pairs to join with dashed lines, or None.
+
+    `races` and `overtaking` come from bugs.py: races become thick purple lines and
+    messages that were overtaken become orange arrows.
+    """
+    late = {i for i, _ in overtaking}
     g = graphviz.Digraph("happens_before", engine="neato")
     g.attr(splines="line", outputorder="edgesfirst", pad="0.3", bgcolor="white")
     g.attr("node", shape="box", style="rounded,filled", fontname="Helvetica", fontsize="11",
@@ -60,23 +65,27 @@ def build_graph(trace: Trace, pairs=None) -> graphviz.Digraph:
         if kind == "order":
             g.edge(a.id, b.id, color="#8795a5")
         else:
-            g.edge(a.id, b.id, color="#1f5fae", penwidth="1.6")
+            g.edge(a.id, b.id, color="#d97706" if j in late else "#1f5fae",
+                   penwidth="3" if j in late else "1.6")
     for i, j in ([] if pairs is None else pairs):
         g.edge(trace.events[i].id, trace.events[j].id, dir="none", style="dashed",
                color="#d9534f", constraint="false")
+    for i, j, var in races:
+        g.edge(trace.events[i].id, trace.events[j].id, dir="none", color="#7e3fb5", penwidth="2.5",
+               label=f"race on {var}", fontcolor="#7e3fb5")
     return g
 
 
 def render(graph: graphviz.Digraph, path: str) -> str:
     """Write `path` (.svg, .png or .pdf). Positions are fixed, so neato runs with -n."""
     fmt = os.path.splitext(path)[1].lstrip(".").lower() or "svg"
-    data = _pipe(graph, fmt)
+    data = to_bytes(graph, fmt)
     with open(path, "wb") as f:
         f.write(data)
     return path
 
 
-def _pipe(graph, fmt) -> bytes:
+def to_bytes(graph, fmt) -> bytes:
     if os.name == "nt" and not shutil.which("neato"):
         # The Windows installer does not always add Graphviz to PATH.
         os.environ["PATH"] += os.pathsep + r"C:\Program Files\Graphviz\bin"
@@ -117,12 +126,13 @@ function pick(i){picked=picked===i?-1:i; const out={past:[],future:[],conc:[]};
 </script></body></html>"""
 
 
-def render_html(trace: Trace, path: str, concurrent_count: int) -> str:
+def render_html(trace: Trace, path: str, concurrent_count: int, races=(), overtaking=()) -> str:
     """One self-contained page where clicking an event colours its past, future and concurrent set."""
-    svg = _pipe(build_graph(trace), "svg").decode("utf-8")
+    svg = to_bytes(build_graph(trace, None, races, overtaking), "svg").decode("utf-8")
     svg = re.sub(r"^.*?(?=<svg)", "", svg, flags=re.S)
     data = json.dumps([{"name": f"{e.id} {e.label}".strip(), "clock": e.clock} for e in trace.events])
-    summary = f"{trace.n} processes, {len(trace.events)} events, {concurrent_count} concurrent pairs."
+    summary = (f"{trace.n} processes, {len(trace.events)} events, {concurrent_count} concurrent pairs, "
+               f"{len(races)} races, {len(overtaking)} overtaken messages.")
     page = (PAGE.replace("__SUMMARY__", html.escape(summary))
             .replace("__DATA__", data.replace("</", "<\\/")).replace("__SVG__", svg))
     with open(path, "w", encoding="utf-8") as f:

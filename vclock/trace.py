@@ -42,6 +42,10 @@ class Trace:
         """
         return np.array([e.clock for e in self.events], dtype=np.int32).reshape(-1, self.n).T.copy()
 
+    def owners(self) -> np.ndarray:
+        """Process number of each event, in the same order as the columns of matrix()."""
+        return np.array([e.pid for e in self.events], dtype=np.int32)
+
     def edges(self):
         """Direct happens-before edges as (i, j, kind): program order and messages."""
         sends = {e.msg: i for i, e in enumerate(self.events) if e.kind == "send"}
@@ -53,9 +57,12 @@ class Trace:
                 out.append((sends[e.msg], i, "message"))
         return out
 
+    def as_dict(self) -> dict:
+        return {"n": self.n, "events": [asdict(e) for e in self.events]}
+
     def save(self, path):
         with open(path, "w", encoding="utf-8") as f:
-            json.dump({"n": self.n, "events": [asdict(e) for e in self.events]}, f, indent=1)
+            json.dump(self.as_dict(), f, indent=1)
 
     @classmethod
     def load(cls, path) -> "Trace":

@@ -1,0 +1,122 @@
+{
+ "n": 3,
+ "events": [
+  {
+   "pid": 0,
+   "seq": 1,
+   "kind": "local",
+   "clock": [
+    1,
+    0,
+    0
+   ],
+   "label": "write question",
+   "msg": "",
+   "peer": -1
+  },
+  {
+   "pid": 0,
+   "seq": 2,
+   "kind": "send",
+   "clock": [
+    2,
+    0,
+    0
+   ],
+   "label": "question",
+   "msg": "P0#1",
+   "peer": 2
+  },
+  {
+   "pid": 0,
+   "seq": 3,
+   "kind": "send",
+   "clock": [
+    3,
+    0,
+    0
+   ],
+   "label": "question",
+   "msg": "P0#2",
+   "peer": 1
+  },
+  {
+   "pid": 1,
+   "seq": 1,
+   "kind": "recv",
+   "clock": [
+    3,
+    1,
+    0
+   ],
+   "label": "got question",
+   "msg": "P0#2",
+   "peer": 0
+  },
+  {
+   "pid": 1,
+   "seq": 2,
+   "kind": "local",
+   "clock": [
+    3,
+    2,
+    0
+   ],
+   "label": "write answer",
+   "msg": "",
+   "peer": -1
+  },
+  {
+   "pid": 1,
+   "seq": 3,
+   "kind": "send",
+   "clock": [
+    3,
+    3,
+    0
+   ],
+   "label": "answer",
+   "msg": "P1#1",
+   "peer": 2
+  },
+  {
+   "pid": 2,
+   "seq": 1,
+   "kind": "recv",
+   "clock": [
+    3,
+    3,
+    1
+   ],
+   "label": "got answer",
+   "msg": "P1#1",
+   "peer": 1
+  },
+  {
+   "pid": 2,
+   "seq": 2,
+   "kind": "recv",
+   "clock": [
+    3,
+    3,
+    2
+   ],
+   "label": "got question",
+   "msg": "P0#1",
+   "peer": 0
+  },
+  {
+   "pid": 2,
+   "seq": 3,
+   "kind": "local",
+   "clock": [
+    3,
+    3,
+    3
+   ],
+   "label": "read chat",
+   "msg": "",
+   "peer": -1
+  }
+ ]
+}

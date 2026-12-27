@@ -1,7 +1,8 @@
 """Find concurrent events: the serial baseline and the shared comparison kernel.
 
 Every pair of events (i, j), i < j, is compared once. That is E(E-1)/2 pairs
-and each comparison reads N clock entries, so the cost is O(E^2 * N).
+and the full comparison reads N clock entries, so the cost is O(E^2 * N).
+The fast comparison needs only one entry per direction: O(E^2).
 """
 from __future__ import annotations
 
@@ -60,6 +61,37 @@ def compare_rows(clocks: np.ndarray, rows, per_event: np.ndarray, want_pairs: bo
     return count, pairs
 
 
+def compare_rows_fast(clocks: np.ndarray, owner: np.ndarray, rows, per_event: np.ndarray, want_pairs: bool = False):
+    """Same result as compare_rows, reading 2 clock entries per pair instead of 2N.
+
+    A process's own entry counts its events. So a -> b exactly when b's entry for
+    a's process has reached a's own entry: b has "heard of" event a.
+    `owner[j]` is the process of event j.
+    """
+    n_events = clocks.shape[1]
+    own = clocks[owner, np.arange(n_events)]        # own[j] = event j's number in its process
+    buf_a = np.empty(n_events, dtype=bool)
+    buf_b = np.empty(n_events, dtype=bool)
+    buf_k = np.empty(n_events, dtype=np.int32)
+    count, pairs = 0, []
+    for i in rows:
+        m = n_events - i - 1
+        if m <= 0:
+            continue
+        conc, before, known = buf_a[:m], buf_b[:m], buf_k[:m]
+        np.less(clocks[owner[i], i + 1:], own[i], out=conc)                     # not i -> j
+        np.take(clocks[:, i], owner[i + 1:], out=known, mode="clip")
+        np.less(known, own[i + 1:], out=before)                                 # not j -> i
+        np.logical_and(conc, before, out=conc)
+        c = int(np.count_nonzero(conc))
+        count += c
+        per_event[i] += c
+        per_event[i + 1:] += conc
+        if want_pairs and c:
+            pairs.append(np.column_stack((np.full(c, i), np.flatnonzero(conc) + i + 1)))
+    return count, pairs
+
+
 def join_pairs(chunks) -> np.ndarray:
     if not chunks:
         return np.empty((0, 2), dtype=np.int64)
@@ -67,7 +99,12 @@ def join_pairs(chunks) -> np.ndarray:
     return a[np.lexsort((a[:, 1], a[:, 0]))]
 
 
-def detect_serial(clocks: np.ndarray, want_pairs: bool = False) -> Result:
+def detect_serial(clocks: np.ndarray, want_pairs: bool = False, owner: np.ndarray | None = None) -> Result:
+    """Full comparison, or the fast one if `owner` is given."""
     per_event = np.zeros(clocks.shape[1], dtype=np.int64)
-    count, pairs = compare_rows(clocks, range(clocks.shape[1]), per_event, want_pairs)
+    rows = range(clocks.shape[1])
+    if owner is None:
+        count, pairs = compare_rows(clocks, rows, per_event, want_pairs)
+    else:
+        count, pairs = compare_rows_fast(clocks, owner, rows, per_event, want_pairs)
     return Result(count, per_event, join_pairs(pairs) if want_pairs else None)

@@ -18,7 +18,7 @@ from multiprocessing import resource_tracker, shared_memory
 
 import numpy as np
 
-from .detect import Result, compare_rows, join_pairs
+from .detect import Result, compare_rows, compare_rows_fast, join_pairs
 
 SCHEDULES = ("block", "cyclic", "dynamic")
 
@@ -66,23 +66,27 @@ def _my_rows(rank, size, n_events, schedule, chunks, counter):
 
 
 def _run_job(rank, size, counter, job):
-    name, shape, schedule, chunks, want_pairs = job
+    name, shape, fast, schedule, chunks, want_pairs = job
     shm = shared_memory.SharedMemory(name=name)
-    clocks = np.ndarray(shape, dtype=np.int32, buffer=shm.buf)
+    block = np.ndarray(shape, dtype=np.int32, buffer=shm.buf)
+    clocks, owner = (block[:-1], block[-1]) if fast else (block, None)
     try:
         n_events = shape[1]
         per_event = np.zeros(n_events, dtype=np.int64)   # private, so no locking
         count, compared, busy, pairs = 0, 0, 0.0, []
         for rows in _my_rows(rank, size, n_events, schedule, chunks, counter):
             t = time.perf_counter()
-            c, found = compare_rows(clocks, rows, per_event, want_pairs)
+            if fast:
+                c, found = compare_rows_fast(clocks, owner, rows, per_event, want_pairs)
+            else:
+                c, found = compare_rows(clocks, rows, per_event, want_pairs)
             busy += time.perf_counter() - t
             count += c
             pairs += found
             compared += len(rows) * (n_events - 1) - sum(rows)
         return count, per_event, join_pairs(pairs) if want_pairs else None, busy, compared
     finally:
-        del clocks
+        del block, clocks, owner        # shared memory cannot close while arrays use it
         shm.close()
 
 
@@ -124,7 +128,8 @@ class WorkerTeam:
         self.startup_seconds = time.perf_counter() - t
 
     def detect(self, clocks: np.ndarray, schedule: str = "dynamic", want_pairs: bool = False,
-               chunks_per_worker: int = 16) -> Result:
+               chunks_per_worker: int = 16, owner: np.ndarray | None = None) -> Result:
+        """Full comparison, or the fast one if `owner` (process of each event) is given."""
         if schedule not in SCHEDULES:
             raise ValueError(f"schedule must be one of {SCHEDULES}")
         n_events = clocks.shape[1]
@@ -132,15 +137,19 @@ class WorkerTeam:
             empty = np.empty((0, 2), dtype=np.int64) if want_pairs else None
             return Result(0, np.zeros(n_events, dtype=np.int64), empty)
         start = time.perf_counter()
-        shm = shared_memory.SharedMemory(create=True, size=clocks.size * 4)
+        fast = owner is not None
+        shape = (clocks.shape[0] + fast, n_events)          # the fast version adds a row of owners
+        shm = shared_memory.SharedMemory(create=True, size=shape[0] * n_events * 4)
         try:
-            shared = np.ndarray(clocks.shape, dtype=np.int32, buffer=shm.buf)
-            shared[:] = clocks
+            shared = np.ndarray(shape, dtype=np.int32, buffer=shm.buf)
+            shared[:clocks.shape[0]] = clocks
+            if fast:
+                shared[-1] = owner
             del shared
             chunks = equal_work_chunks(n_events, chunks_per_worker * self.p) if schedule == "dynamic" else []
             self._counter.value = 0
             for c in self._conns:
-                c.send((shm.name, clocks.shape, schedule, chunks, want_pairs))
+                c.send((shm.name, shape, fast, schedule, chunks, want_pairs))
             replies = [c.recv() for c in self._conns]
         finally:
             shm.close()
